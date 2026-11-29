@@ -3,10 +3,10 @@
 //                  手前にパームレスト置き場のプレートを一体で持つ (上面を下にして 1 部品で印刷)
 //   - hinge: スガツネ HG-TS03 (トルクヒンジ) 1 個で左右のウェッジの底を直接つなぐ。背中合わせにたたむ
 //
-// part = "assembly" | "wedge_L" | "wedge_R" | "coupon_L" | "coupon_R" | "coupon_sw" | "coupon_sw_L" | "sw_lid" (2 個)
+// part = "assembly" | "wedge_L" | "wedge_R" | "coupon_L" | "coupon_R" | "coupon_sw" | "coupon_sw_L"
 part = "assembly";
 // 開閉検出の方式: "switch" = マイクロスイッチ D2F-01L-D3 / "pogo" = 4 連のポゴピン (Mill-Max 825、R 側) と 4 連の受け (319、L 側)
-// (wedge_L/R・coupon_sw・coupon_sw_L・assembly の形が変わる。sw_lid は switch だけで使う)
+// (wedge_L/R・coupon_sw・coupon_sw_L・assembly の形が変わる)
 sw_type = "switch";
 
 // 公式リポジトリ (sekigon-gonnoc/torabo-tsuki-lp) を ./official に clone して使う
@@ -69,14 +69,18 @@ hn_za    = hn_t - hn_off;  // 軸の高さ (底面 z=0 より下)
 // 以下の sw_* の x・z は「使用時の座標」(半身を use_th たたんだ world。当たり面が x = 0 の鉛直面) で書き、
 // fold(side, -use_th) で半身の座標へ戻す。
 // 横倒し (厚さ 5.8 が上下) で底から掘ったポケットに入れる。上面側は閉じた床 (sw_floor 以上) で、上には何も出ない。
-// たたんだとき、レバーの先は当たり面から最大 3.5 mm 出る (自由位置 10 以下。本体がいちばん奥のときは 2.25)。
-// 固定は底のふた (sw_lid): ふたのピンをスイッチの取付穴 Ø2 に差し、ふたを M2×8 皿小ねじ (上から。頭は上面と面一) と
-// ふたに埋めた M2 ナットで留める。ナットはふたの底側の六角の長いくぼみに入って回らず、上からドライバーだけで
-// 締められる (開いた姿勢のまま調整できる)。ネジの位置 (sw_lid_sx) は皿頭が電池カバーの壁に掛からない位置で、
-// 端子の場所の中に来るので、ネジのまわりだけ柱 (sw_pil_r) を残す。
-// ふたの長穴でスイッチを当たり面に対して前後 (x) に ±sw_adj 動かし、入り切りの角度を合わせる (動作位置の公差が
-// ±1.5 と大きいため)。ふたはウェッジの底に平行 (半身の座標)、スイッチは 8° 傾くので、ふたの
-// スイッチの下は斜めの台、ピンも 8° 傾く。配線はふたの上の底の溝を通り、電池カバーの壁の真下で上面へ抜ける。
+// たたんだとき、レバーの先は当たり面から最大 3.5 mm 出る (自由位置 10 以下、sw_x0 = 1.5 のとき)。
+// レバーを押す面は当たり面から sw_pad_out だけ相手側へ出る (相手のレバーの先の逃げに入る)。
+// 固定 (2026-11-26 に、底のふた + 長穴で前後に調整する方式から変更。ふたの印刷と組み立てが面倒なため):
+// ポケットの天井から出る 2 本のピン (sw_pin_d) をスイッチの取付穴 Ø2 に差して位置を決め、接着で留める。
+// ふた・ネジ・ナットは無い。押される力はピンと、端子の間で本体の背に当たる 2 本のリブ (sw_rib_*) で受ける。
+// (取付穴に底からタッピングネジを通す案は、ねじ込める相手が天井の約 1 mm しかなく、M2×6 で噛むのは 0.15 mm 程度
+//  なのでやめた)
+// 位置は調整できないので、スイッチの現物の動作位置を測って sw_x0 (左右別) を決める。動作位置の公差は ±1.5 と
+// 大きいが、動作後に押し込める余裕は 0.55 しかない。sw_x0 − sw_pad_out = (取付穴からレバーの先までの動作位置) − 5.0 − 0.3
+// (0.3 は開ききったときの押し込み)。カタログの中央値 6.8 なら 1.5 (sw_pad_out = 0 のとき)。
+// スイッチは 8° 傾くが、高さ (z) は sw_x0 によらず一定にしてある (天井は sw_x0 が最大 3.3 のときの上面の床で決める)。
+// 配線は底の溝を通り、電池カバーの壁の真下で上面へ抜ける。
 // 寸法はメーカーのカタログ (B036-E1-12、2026-11-24 に図を再確認): 本体 12.8 × 5.8 × 6.5、取付穴 Ø2 ピッチ 6.5
 // (レバー側の面から 5.0、本体の端から 3.15)、レバー 幅 3 × 厚さ 0.3 (ステンレス)、支点は本体の端、先 (A 点) は支点側の
 // 取付穴から 10.8 (= 本体の反対の端から約 1.15 外)。取付穴からレバーの先まで 自由位置 10 以下・動作位置 6.8±1.5、
@@ -92,36 +96,28 @@ sw_lv_w  = 3;     // レバーの幅 (横倒しなので z。本体の厚さの�
 sw_lv_fp = 5.0;   // レバーの先の自由位置 (レバー側の面から。最大)
 sw_dy    = 0.75;  // 左右のスイッチを中心からレバーの先の側へずらす量 (R は奥、L は手前)
 sw_gap   = (hn_ycs[0] - hn_ycs[1]) / 2 - hn_len / 2 - hn_clr;  // 中心から丁番の掘り込みまで (8.7)
-sw_pad_x = 2.2;   // レバーを受ける突起の奥行き (当たり面から。ふたがいちばん内側のときの端 2.65 より手前)
-sw_pil_r = 2.25;  // ふたのネジのまわりに残す柱の半径
+sw_pad_x = 2.2;   // レバーを受ける突起の奥行き (当たり面から)
+sw_pad_out = 1.0; // レバーを押す面を当たり面から相手側へ出す量 (0〜1.5)。相手のスイッチを sw_x0 で前へ出すのと同じ効き目
+                  // (2026-11-27: 試し印刷で入るのが 1 mm 足りなかった。スイッチを 1 mm 前へ出すと、向かい合う
+                  //  左右のレバーどうしが当たり面のところで重なるので、押す側を出す)
 sw_floor = 0.6;   // ポケットの床 (上面側に残す厚さの最小)
 sw_clr   = 0.2;   // 本体のまわりのすきま
-sw_x0    = 1.5;   // レバー側の面の位置 (当たり面から。長穴の中央のとき)。動作位置の中央値 (面から 1.8) より 0.3 押し込む
-sw_adj   = 1.25;  // 長穴による調整しろ (±)。面は 0.25〜2.75 を動き、本体は当たり面から出ない
+sw_x0    = [1.5, 1.5];  // レバー側の面の位置 (当たり面から) [R, L]。現物の動作位置から決める (上の説明)。0〜3.3
+sw_x0max = 3.3;   // sw_x0 の上限 (動作位置 6.8 + 1.5 のとき)。天井の高さと端子の場所の天井はこの値で決める
+sw_back  = 0.1;   // 本体の背 (端子側の面) とリブのすきま
 sw_term  = 4.5;   // 端子と配線の場所 (端子側の面より外側へ)
 sw_yc    = (hn_ycs[0] + hn_ycs[1]) / 2;   // スイッチの中心 (world y)。2 個の丁番の間の中央
 // 使用時の座標での上面・底面の高さ (x の位置で)
 function sw_ztop(x) = hn_za + (pl_t - hn_za) / cos(use_th) - x * tan(use_th);
 function sw_zbot(x) = hn_za - hn_za / cos(use_th) - x * tan(use_th);
-sw_xb    = sw_x0 + sw_adj + sw_h + sw_clr;          // 本体の場所の外側の端
-sw_xt    = sw_xb + sw_term;                          // 端子の場所の外側の端
-sw_zc    = sw_ztop(sw_xb) - sw_floor / cos(use_th);  // 本体の場所の天井
-sw_zb    = sw_zc - 0.1 - sw_th - 0.05;               // 本体の底 = ふたの当たる面
-// ふた (半身の座標、R 向き)
-sw_lid_z0 = -2.6;  // ふたの底
-sw_lid_z1 = -1.9;  // ふたの板の上の面 (スイッチの下。これより内側ではスイッチのほうが下に出る)
-sw_lid_x0 = 3.9;   // ふたの内側の端 (これより内側は本体が見える)
-sw_lid_x1 = 19.3;  // ふたの外側の端
-sw_lid_xe = 11.2;  // ふたの外側の厚い部分 (ネジの柱とウェッジの底に当たる) の内側の端。端子の先 (11.5) の下に掛かるが、端子より 1.4 以上低い
-sw_lid_hw = 6.8;   // ふたの幅の半分 (y)
-sw_lid_sx = 15;    // ふたのネジの位置 (x)。皿頭が電池カバーの壁に掛からない位置
-sw_lid_sy = 4.0;   // ふたのネジの位置 (y、中心から ±)
-sw_bolt  = 2.3;    // M2 の通し穴・ふたの長穴の幅
-sw_csk_d = 4.2;    // M2 皿小ねじの座ぐりの上面での直径 (頭 Ø4 以下。90° の円錐)
-sw_nut   = 4.1;    // M2 ナットの二面幅 + すきま
-sw_nut_h = 1.6;    // M2 ナットの厚さ (1 種)
-sw_pin_d = 1.8;    // ふたのピン (スイッチの取付穴 Ø2 に入る)
-sw_pin_h = 2.2;
+function sw_xb(x0) = x0 + sw_h + sw_back;            // 本体の場所の外側の端 (リブの面)
+function sw_xt(x0) = sw_xb(x0) + sw_term;            // 端子の場所の外側の端
+sw_zc    = sw_ztop(sw_xb(sw_x0max)) - sw_floor / cos(use_th);  // 本体の場所の天井
+sw_zb    = sw_zc - 0.1 - sw_th - 0.05;               // 本体の底
+sw_pin_d = 1.8;    // 天井のピン (スイッチの取付穴 Ø2 に入る)
+sw_pin_h = 2.4;
+sw_rib_y = [1.7, 3.4];  // リブの場所 (中心から ±。端子 (0, ±5.08、幅 2.2) の間)
+sw_rib_l = 2.0;    // リブの長さ (x)
 // 配線: ポケットの外側の端から底の溝 (sw_wire_w) を通り、ケースの内側の辺の手前 (電池カバーの壁の真下あたり) で
 // 上面へ抜ける長穴へ。長穴はケースの内側の辺から内側へ sw_wire_in、ケースの下へ sw_wire_out
 sw_wire_w = 2.5;
@@ -135,7 +131,9 @@ function sw_xe() = x_off - sw_yc * tan(splay);
 // 配線: R はピン 2・3 番に R のキーボードの電池の線、1・4 番を裏で短絡。L は受けの 1・4 番に L の線、2・3 番を短絡。
 // 開くと 4 極が触れて左右とも線がつながる。ヒンジをまたぐ配線は無い。
 // どちらも底に開いたポケットへ底から落とし込み (電線は先にはんだ付け)、接着で留める。押される力は後ろの壁で受ける
-// (ピンは足の付け根の段、受けは絶縁体の背)。壁には足を通す溝 (底に開く)。ふた・ネジは無く、上面に出るのは配線の長穴だけ。
+// (ピンは外側 2 本の足の付け根の段、受けは絶縁体の背の両端)。壁は外側の足より外の両端だけで、足と足のあいだには無い
+// (2026-11-27 に、足ごとの溝のあいだの柱をやめた。はんだ付けした足と電線のじゃまになるため)。
+// ふた・ネジは無く、上面に出るのは配線の長穴だけ。
 // 825-22-0XX-10-001101 (メーカーの図。同じ系列でいちばん短い型。…-004101 は先端まで 9.96 で、ほかは同じ): ピッチ 2.54、絶縁体 幅 2.54 × 厚さ 2.79 (4 極で長さ 10.16)、足の付け根の段から
 //   先端まで 7.67 (自由長)、絶縁体の底は段から 1.12、最大ストローク 2.29、押しピン Ø1.07、筒 Ø1.5、つば Ø1.83、段 Ø1.4、
 //   足 Ø0.64 × 2.92
@@ -149,19 +147,19 @@ pg_len   = pg_pitch * pg_n;   // 絶縁体の長さ (y)
 pg_w     = 2.54;   // 絶縁体の幅 (z)
 pg_clr   = 0.1;    // 絶縁体のまわりのすきま
 pg_z     = 1.3;    // ピンの軸の高さ (使用時の座標)。絶縁体の下の面が当たり面の底の縁とほぼそろう
-pg_out   = 1.2;    // ピンの先端が当たり面から出る量 (自由長)
-pg_rec   = 0.3;    // 受けの面を当たり面から沈める量 (平らな金属が触れにくいように)
-pg_cone  = 0;      // 受けのすり鉢の深さ (平らな面は 0)。押し込み = pg_out - pg_rec - pg_cone = 0.9
+pg_out   = 1.7;    // ピンの先端が当たり面から出る量 (自由長)。2026-11-27 に 1.2 から (試し印刷の結果)
+pg_rec   = 0.1;    // 受けの面を当たり面から沈める量 (平らな金属が触れにくいように)。2026-11-27 に 0.3 から
+pg_cone  = 0;      // 受けのすり鉢の深さ (平らな面は 0)。押し込み = pg_out - pg_rec - pg_cone = 1.6 (最大 2.29)
 pg_h_tip = 7.67;   // ピン: 足の付け根の段から先端まで
 pg_h_ins = [1.12, 3.91];   // ピン: 絶縁体の範囲 (段から)
 pg_h_tail = 2.92;  // ピン: 足の長さ
 pg_t_ins = 2.79;   // 受け: 絶縁体の厚さ
 pg_t_body = 4.29;  // 受け: 面から太い足 (Ø1.12) の端まで
 pg_t_all = 4.29;   // 受け: 全長 (細い足があればその先まで)
-pg_wall  = [1.0, 0.8];     // 後ろの壁の厚さ [ピン側, 受け側]
-pg_slot  = [1.0, 1.5];     // 壁の溝の幅 [ピンの足 Ø0.64, 受けの足 Ø1.12]
+pg_wall  = [1.0, 0.8];     // 後ろの壁 (両端だけ) の厚さ [ピン側, 受け側]
+pg_slot  = [1.0, 1.5];     // 壁の切れ目を外側の足の中心から外へ広げる量の 2 倍 (もとの足ごとの溝の幅) [ピンの足 Ø0.64, 受けの足 Ø1.12]
 pg_room  = [4.0, 3.0];     // 壁の後ろの配線の場所の長さ (x)
-pg_dummy_out = 0.28;  // 確認用の形でピンの先端を当たり面から出す量 (相手の受けの面のすぐ手前 = 押された位置。たたむ確認では pg_out)
+pg_dummy_out = 0.08;  // 確認用の形でピンの先端を当たり面から出す量 (相手の受けの面のすぐ手前 = 押された位置。たたむ確認では pg_out)
 function pg_ys() = [for (i = [0 : pg_n - 1]) (i - (pg_n - 1) / 2) * pg_pitch];
 function pg_xs() = pg_h_tip - pg_out;   // ピン: 足の付け根の段の位置 (x)
 // ウェッジの厚さ: 置き場部分と同じ (2026-11-11 に 8.65 から変更。ポケット・磁石が無くなったため)
@@ -336,36 +334,44 @@ module sw_frame(side) mirror([side == "L" ? 1 : 0, 0, 0]) translate([0, sw_yc, 0
 module sw_use() fold("R", -use_th) children();
 // ウェッジから除く部分 (R 向き、y はスイッチの中心から)
 function sw_lv_z() = sw_zb + 0.05 + sw_th / 2;   // レバーの幅の中心の高さ
-module sw_cut0() let(hl = sw_len / 2 + sw_clr, zt = sw_ztop(sw_xt) - sw_floor / cos(use_th)) {
-    sw_use() {
-        // 本体の場所 (当たり面を抜ける。レバーもここを通る)
-        translate([-5, -hl, -20]) cube([5 + sw_xb, 2 * hl, 20 + sw_zc]);
-        // レバーの先 (本体の端から出る部分) の逃げ。丁番の掘り込みまで
-        translate([-5, hl - 0.01, -20]) cube([5 + sw_x0 + sw_adj + 0.3, sw_gap - sw_dy - hl + 0.01, 20 + sw_lv_z() + sw_lv_w / 2 + 0.5]);
-    }
-    // 端子・配線の場所 (上面が下がるぶん天井を下げる)。ふたのネジのまわりは柱を残す
-    difference() {
-        sw_use() translate([sw_xb - 0.01, -hl, -20]) cube([sw_term + 0.01, 2 * hl, 20 + zt]);
-        for (dy = [-1, 1] * sw_lid_sy) translate([sw_lid_sx, dy, -30]) cylinder(r = sw_pil_r, h = 60, $fn = 32);
+module sw_cut0(x0) let(hl = sw_len / 2 + sw_clr, zt = sw_ztop(sw_xt(sw_x0max)) - sw_floor / cos(use_th)) {
+    sw_use() difference() {
+        union() {
+            // 本体の場所 (当たり面を抜ける。レバーもここを通る)
+            translate([-5, -hl, -20]) cube([5 + sw_xb(x0), 2 * hl, 20 + sw_zc]);
+            // レバーの先 (本体の端から出る部分) の逃げ。丁番の掘り込みまで。深さは本体の場所の天井まで
+            // (レバーの幅 + 0.5 までの浅い逃げだと、残った段にレバーが当たった)
+            translate([-5, hl - 0.01, -20]) cube([5 + x0 + 0.3, sw_gap - sw_dy - hl + 0.01, 20 + sw_zc]);
+            // 端子・配線の場所 (上面が下がるぶん天井を下げる)
+            translate([sw_xb(x0) - 0.01, -hl, -20]) cube([sw_term + 0.01, 2 * hl, 20 + zt]);
+        }
+        // 残す部分: 取付穴に入るピン (先を細く) と、本体の背に当たるリブ
+        for (dy = [-1, 1] * sw_pitch / 2) translate([x0 + sw_hole_x, dy, sw_zc - sw_pin_h]) {
+            translate([0, 0, 0.5]) cylinder(d = sw_pin_d, h = sw_pin_h, $fn = 24);
+            cylinder(d1 = sw_pin_d - 0.7, d2 = sw_pin_d, h = 0.51, $fn = 24);
+        }
+        for (sy = [-1, 1]) translate([sw_xb(x0), sy > 0 ? sw_rib_y[0] : -sw_rib_y[1], sw_zb + 0.5])
+            cube([sw_rib_l, sw_rib_y[1] - sw_rib_y[0], 20]);
     }
     sw_use() {
         // 配線の溝 (底) と、上面へ抜ける長穴
-        translate([sw_xt - 0.5, -sw_wire_w / 2, -20]) cube([sw_xe() - sw_xt, sw_wire_w, 20 + sw_zb + 1.6]);
+        translate([sw_xt(x0) - 0.5, -sw_wire_w / 2, -20]) cube([sw_xe() - sw_xt(x0), sw_wire_w, 20 + sw_zb + 1.6]);
         translate([sw_xe() - sw_wire_in, -sw_wire_w / 2, -20]) cube([sw_wire_in + sw_wire_out, sw_wire_w, 40]);
-    }
-    // ふたの M2 皿小ねじ (上面に垂直。通し穴と、上面に開く 90° の円錐の座ぐり)
-    for (dy = [-1, 1] * sw_lid_sy) translate([sw_lid_sx, dy, 0]) {
-        translate([0, 0, -1]) cylinder(d = sw_bolt, h = wedge_t + 2, $fn = 24);
-        translate([0, 0, wedge_t - (sw_csk_d - sw_bolt) / 2])
-            cylinder(d1 = sw_bolt, d2 = sw_csk_d + 0.02, h = (sw_csk_d - sw_bolt) / 2 + 0.01, $fn = 32);
     }
 }
 // スイッチ版の左右の向き: L は R をスイッチの中心まわりに 180° 回した配置 (sw_frame の左右反転 + ここの前後反転)
 module sw_flip(side) mirror([0, side == "L" ? 1 : 0, 0]) translate([0, sw_dy, 0]) children();
-module sw_cuts(side) sw_frame(side) { if (sw_type == "pogo") pg_cut0(side == "R"); else sw_flip(side) sw_cut0(); }
+module sw_cuts(side) sw_frame(side) { if (sw_type == "pogo") pg_cut0(side == "R"); else sw_flip(side) sw_cut0(sw_x0[side == "R" ? 0 : 1]); }
 // ウェッジに足す部分 (スイッチ版): 相手のレバーの先を受ける突起。レバーの幅のうち底より下に出るぶんを受ける
-module sw_adds(side) if (sw_type != "pogo") sw_frame(side) sw_flip(side) let(hl = sw_len / 2 + sw_clr, z0 = sw_lv_z() - sw_lv_w / 2 - 0.3)
-    sw_use() translate([0, -(sw_gap + sw_dy), z0]) cube([sw_pad_x, sw_gap + sw_dy - hl, 0.3 - z0]);
+module sw_adds(side) if (sw_type != "pogo") sw_frame(side) sw_flip(side) let(hl = sw_len / 2 + sw_clr, z0 = sw_lv_z() - sw_lv_w / 2 - 0.3, z1 = sw_lv_z() + sw_lv_w / 2 + 0.3)
+    sw_use() {
+        translate([0, -(sw_gap + sw_dy), z0]) cube([sw_pad_x, sw_gap + sw_dy - hl, 0.3 - z0]);
+        // レバーを押す面 (当たり面から sw_pad_out 出る)。上の端は 45° (上面を下にして印刷するので、宙に浮かせない)
+        if (sw_pad_out > 0) translate([0, -(sw_gap + sw_dy) + 0.2, 0]) hull() {
+            translate([-sw_pad_out, 0, z0]) cube([sw_pad_out + 0.01, sw_gap + sw_dy - hl - 0.2, z1 - z0]);
+            translate([0, 0, z0]) cube([0.01, sw_gap + sw_dy - hl - 0.2, z1 - z0 + sw_pad_out]);
+        }
+    }
 
 // ポゴピン版: ウェッジから除く部分 (R 向き)。pin = true でピン側 (R)、false で受け側 (L)
 module pg_cut0(pin) let(hl = pg_len / 2 + pg_clr, k = pin ? 0 : 1,
@@ -377,8 +383,8 @@ module pg_cut0(pin) let(hl = pg_len / 2 + pg_clr, k = pin ? 0 : 1,
         translate([x0, -hl, -20]) cube([x1 - x0, 2 * hl, 20 + pg_z + pg_w / 2 + pg_clr]);
         // ピン側: 筒と押しピンが当たり面へ抜ける溝
         if (pin) translate([-1, -(pg_ys()[pg_n - 1] + 0.95), -20]) cube([x0 + 1.01, 2 * (pg_ys()[pg_n - 1] + 0.95), 20 + pg_z + 0.9]);
-        // 壁の溝 (足が通る)
-        for (y = pg_ys()) translate([x1 - 0.01, y - pg_slot[k] / 2, -20]) cube([pg_wall[k] + 0.02, pg_slot[k], 20 + pg_z + pg_slot[k] / 2 + 0.1]);
+        // 壁の切れ目 (外側の足から足まで 1 つにつなげる。足のあいだに柱は無い)
+        let(w = pg_ys()[pg_n - 1] + pg_slot[k] / 2) translate([x1 - 0.01, -w, -20]) cube([pg_wall[k] + 0.02, 2 * w, 20 + pg_z + 1.0]);
         // 壁の後ろの配線の場所
         translate([x2, -hl, -20]) cube([x3 - x2, 2 * hl, 20 + pg_z + 1.0]);
         // 上面へ抜ける長穴 (スイッチ版と同じ位置)
@@ -402,53 +408,18 @@ module pg_dummy0(pin) sw_use() {
         for (y = pg_ys()) translate([pg_rec, y, pg_z]) rotate([0, 90, 0]) { cylinder(d = 1.12, h = pg_t_body, $fn = 12); cylinder(d = 0.51, h = pg_t_all, $fn = 12); }
     }
 }
-// ふた (R 向き)。左右で同じ形 (前後対称なので、左右反転 = 180° 回転)
-module sw_lid0() {
-    difference() {
-        union() {
-            // 板
-            translate([sw_lid_x0, -sw_lid_hw, sw_lid_z0]) cube([sw_lid_x1 - sw_lid_x0, 2 * sw_lid_hw, sw_lid_z1 - sw_lid_z0]);
-            // 外側の厚い部分 (ウェッジの底に当たる)
-            translate([sw_lid_xe, -sw_lid_hw, sw_lid_z0]) cube([sw_lid_x1 - sw_lid_xe, 2 * sw_lid_hw, -sw_lid_z0]);
-            // スイッチの下の斜めの台 (スイッチの底の面まで)
-            intersection() {
-                translate([sw_lid_x0, -sw_len / 2, sw_lid_z0]) cube([sw_xb - sw_lid_x0, sw_len, 3]);
-                sw_use() translate([-50, -50, -50]) cube([100, 100, 50 + sw_zb]);
-            }
-        }
-        for (dy = [-1, 1] * sw_lid_sy) {
-            // 長穴
-            hull() for (dx = [-1, 1] * sw_adj) translate([sw_lid_sx + dx, dy, sw_lid_z0 - 1]) cylinder(d = sw_bolt, h = 5, $fn = 24);
-            // ナットの入る六角の長いくぼみ (底側に開く。二面が x に平行で、ナットは回らずに前後に動ける)
-            hull() for (dx = [-1, 1] * sw_adj) translate([sw_lid_sx + dx, dy, sw_lid_z0 - 1])
-                cylinder(d = nut_cd(sw_nut), h = 1 + sw_nut_h, $fn = 6);
-        }
-    }
-    // ピン (スイッチの取付穴の向き = 8° 傾く)
-    sw_use() for (dy = [-1, 1] * sw_pitch / 2) translate([sw_x0 + sw_hole_x, dy, sw_zb - 0.6])
-        cylinder(d = sw_pin_d, h = sw_pin_h + 0.6, $fn = 24);
-}
 // スイッチの形 (確認用)。レバーは使用時の位置 (先が当たり面)
-module sw_dummy0() {
-    sw_use() {
-        translate([sw_x0, -sw_len / 2, sw_zb + 0.05]) cube([sw_h, sw_len, sw_th]);
-        hull() {
-            translate([sw_x0 - 0.9, -sw_len / 2 + 0.6, sw_lv_z() - sw_lv_w / 2]) cube([0.3, 0.1, sw_lv_w]);
-            translate([0.02, sw_lv_tip - 0.1, sw_lv_z() - sw_lv_w / 2]) cube([0.3, 0.1, sw_lv_w]);
-        }
-        for (dy = [-5.08, 0, 5.08]) translate([sw_x0 + sw_h, dy - 1.1, sw_zb + sw_th / 2 - 0.15]) cube([3.5, 2.2, 0.4]);
+module sw_dummy0(x0) sw_use() {
+    translate([x0, -sw_len / 2, sw_zb + 0.05]) cube([sw_h, sw_len, sw_th]);
+    hull() {
+        translate([x0 - 0.9, -sw_len / 2 + 0.6, sw_lv_z() - sw_lv_w / 2]) cube([0.3, 0.1, sw_lv_w]);
+        translate([sw_pad_out + 0.02, sw_lv_tip - 0.1, sw_lv_z() - sw_lv_w / 2]) cube([0.3, 0.1, sw_lv_w]);
     }
-    sw_lid0();
-    // M2×8 皿小ねじ (頭は上面と面一、座ぐりより少し小さく描く) とナット
-    for (dy = [-1, 1] * sw_lid_sy) translate([sw_lid_sx, dy, 0]) {
-        translate([0, 0, wedge_t - 0.9]) cylinder(d1 = 2, d2 = 3.8, h = 0.9, $fn = 24);
-        translate([0, 0, wedge_t - 8]) cylinder(d = 2, h = 7.2, $fn = 16);
-        translate([0, 0, sw_lid_z0]) cylinder(d = nut_cd(4), h = sw_nut_h, $fn = 6);
-    }
+    for (dy = [-5.08, 0, 5.08]) translate([x0 + sw_h, dy - 1.1, sw_zb + sw_th / 2 - 0.15]) cube([3.5, 2.2, 0.4]);
 }
 module sw_dummy(side) sw_frame(side) {
     if (sw_type == "pogo") pg_dummy0(side == "R");
-    else sw_flip(side) sw_dummy0();
+    else sw_flip(side) sw_dummy0(sw_x0[side == "R" ? 0 : 1]);
 }
 
 /* ---------- パームレスト置き場 ---------- */
@@ -506,7 +477,7 @@ module coupon_world(side) {
     }
 }
 
-// テスト片: 開閉検出スイッチのポケットだけ切り出し (スイッチのはまり具合・ふた・配線の穴を確認)。R 側の形
+// テスト片: 開閉検出スイッチのポケットだけ切り出し (スイッチのはまり具合・配線の穴を確認)。R 側の形
 module coupon_sw_world(side = "R") mirror([side == "L" ? 1 : 0, 0, 0]) intersection() {
     mirror([side == "L" ? 1 : 0, 0, 0]) wedge_world(side);
     translate([-3, sw_yc - sw_gap, -3]) cube([sw_xe() + sw_wire_out + 5, 2 * sw_gap, 100]);
@@ -557,7 +528,5 @@ else if (part == "assembly") {
 } else if (part == "coupon_sw_L") {
     // L 側の形 (ポゴピン版の受け側の確認用)
     print_pose("L") coupon_sw_world("L");
-} else if (part == "sw_lid") {
-    // ふた: 平らな面を下、ピンを上にして印刷
-    translate([-sw_lid_x0, 0, -sw_lid_z0]) sw_lid0();
+
 }

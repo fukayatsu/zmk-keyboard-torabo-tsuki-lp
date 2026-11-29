@@ -13,7 +13,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 BUILD = HERE / "build"
-PRINT_PARTS = ["wedge_L", "wedge_R", "coupon_L", "coupon_R", "coupon_sw", "sw_lid"]
+PRINT_PARTS = ["wedge_L", "wedge_R", "coupon_L", "coupon_R", "coupon_sw"]
 # ポゴピン版 (sw_type="pogo"): 出力名 -> 元の part
 POGO_WORLD = ["w_hinge_L", "w_hinge_R", "w_wedge_L", "w_wedge_R"]  # 組立表示のポゴピン版 (build/*_pogo.stl)
 POGO_PARTS = {"wedge_L_pogo": "wedge_L", "wedge_R_pogo": "wedge_R", "coupon_pogo": "coupon_sw", "coupon_pogo_L": "coupon_sw_L"}
