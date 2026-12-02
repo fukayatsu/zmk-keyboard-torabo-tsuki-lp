@@ -13,10 +13,12 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 BUILD = HERE / "build"
-PRINT_PARTS = ["wedge_L", "wedge_R", "coupon_L", "coupon_R", "coupon_sw"]
+PRINT_PARTS = ["wedge_L", "wedge_R", "coupon_L", "coupon_R", "coupon_mod"]
+# 開閉検出のモジュール (スイッチ版): 出力名 -> 元の part
+SW_PARTS = {"mod_sw_R": "mod_R", "mod_sw_L": "mod_L"}
 # ポゴピン版 (sw_type="pogo"): 出力名 -> 元の part
 POGO_WORLD = ["w_hinge_L", "w_hinge_R", "w_wedge_L", "w_wedge_R"]  # 組立表示のポゴピン版 (build/*_pogo.stl)
-POGO_PARTS = {"wedge_L_pogo": "wedge_L", "wedge_R_pogo": "wedge_R", "coupon_pogo": "coupon_sw", "coupon_pogo_L": "coupon_sw_L"}
+POGO_PARTS = {"mod_pogo_R": "mod_R", "mod_pogo_L": "mod_L"}
 WORLD_PARTS = ["w_hinge_L", "w_hinge_R", "w_case_L", "w_case_R", "w_wedge_L", "w_wedge_R", "w_rest_L", "w_rest_R"]
 
 
@@ -33,6 +35,8 @@ def main() -> None:
     if "--stl" in sys.argv:
         for p in PRINT_PARTS:
             export(p, HERE / "stl" / f"{p}.stl")
+        for name, p in SW_PARTS.items():
+            export(p, HERE / "stl" / f"{name}.stl")
         for name, p in POGO_PARTS.items():
             export(p, HERE / "stl" / f"{name}.stl", "pogo")
     for p in WORLD_PARTS:
@@ -42,7 +46,7 @@ def main() -> None:
     data = {}
     for p in WORLD_PARTS + [f"{p}_pogo" for p in POGO_WORLD]:
         data[p] = base64.b64encode((BUILD / f"{p}.stl").read_bytes()).decode()
-    for p in PRINT_PARTS + list(POGO_PARTS):
+    for p in PRINT_PARTS + list(SW_PARTS) + list(POGO_PARTS):
         src = HERE / "stl" / f"{p}.stl"
         data[p] = base64.b64encode(src.read_bytes()).decode()
     html = (HERE / "preview_template.html").read_text()

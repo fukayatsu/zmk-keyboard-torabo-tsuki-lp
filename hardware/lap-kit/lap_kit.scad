@@ -3,10 +3,10 @@
 //                  手前にパームレスト置き場のプレートを一体で持つ (上面を下にして 1 部品で印刷)
 //   - hinge: スガツネ HG-TS03 (トルクヒンジ) 1 個で左右のウェッジの底を直接つなぐ。背中合わせにたたむ
 //
-// part = "assembly" | "wedge_L" | "wedge_R" | "coupon_L" | "coupon_R" | "coupon_sw" | "coupon_sw_L"
+// part = "assembly" | "wedge_L" | "wedge_R" | "mod_L" | "mod_R" | "coupon_L" | "coupon_R" | "coupon_mod"
 part = "assembly";
 // 開閉検出の方式: "switch" = マイクロスイッチ D2F-01L-D3 / "pogo" = 4 連のポゴピン (Mill-Max 825、R 側) と 4 連の受け (319、L 側)
-// (wedge_L/R・coupon_sw・coupon_sw_L・assembly の形が変わる)
+// (mod_L/R・assembly の形が変わる。ウェッジは同じ)
 sw_type = "switch";
 
 // 公式リポジトリ (sekigon-gonnoc/torabo-tsuki-lp) を ./official に clone して使う
@@ -102,7 +102,7 @@ sw_pad_out = 1.0; // レバーを押す面を当たり面から相手側へ出�
                   //  左右のレバーどうしが当たり面のところで重なるので、押す側を出す)
 sw_floor = 0.6;   // ポケットの床 (上面側に残す厚さの最小)
 sw_clr   = 0.2;   // 本体のまわりのすきま
-sw_x0    = [1.5, 1.5];  // レバー側の面の位置 (当たり面から) [R, L]。現物の動作位置から決める (上の説明)。0〜3.3
+sw_x0    = [1.5, 1.5];  // レバー側の面の位置 (当たり面から) [R, L]。現物の動作位置から決める (上の説明)。0〜2.5 (モジュールに収まる範囲)
 sw_x0max = 3.3;   // sw_x0 の上限 (動作位置 6.8 + 1.5 のとき)。天井の高さと端子の場所の天井はこの値で決める
 sw_back  = 0.1;   // 本体の背 (端子側の面) とリブのすきま
 sw_term  = 4.5;   // 端子と配線の場所 (端子側の面より外側へ)
@@ -124,6 +124,36 @@ sw_wire_w = 2.5;
 sw_wire_in = 2.5;
 sw_wire_out = 1;
 function sw_xe() = x_off - sw_yc * tan(splay);
+
+// ---------- 開閉検出のモジュール (2026-11-30) ----------
+// スイッチ / ポゴピンのポケットをウェッジから切り離し、別部品 (モジュール) にしてウェッジにネジ止めする。
+// 位置を直したいとき・方式を替えたいときに、ウェッジ全体ではなく小さなモジュールだけ刷り直せばよい。
+// ウェッジは sw_type・sw_x0 などによらず同じ形になる。
+// モジュールは 2 個の丁番の間 (幅 2 * sw_gap) に入る。当たり面から md_xa までは板の厚さいっぱい (本体)、その後ろ
+// md_xb までは上側 (z >= md_z) だけの舌で、ウェッジ側は下側 (z < md_z) を段として残す。舌を段に重ね、上から
+// M2 皿小ねじ 2 本 (頭は上面と面一)、段の底の六角の掘り込みにナット。上面を下にして印刷すると、モジュールは
+// 舌が台に付くのでブリッジ無し。ウェッジの段は 3 辺でつながった奥行き約 4.5 mm のブリッジになる。
+// 前後 (x) の位置は、本体の背 (z < md_z) がウェッジの段の前の面に当たって決まる (押される力もここで受ける)。
+// モジュールの当たり面は md_stop だけ引っ込める (左右のウェッジどうしが当たるのをじゃましない)。
+// スイッチ版の sw_x0 は、端子の場所が本体に収まる 2.5 まで (sw_x0 + 11.1 <= md_xa - 0.2)。
+md_xa   = 13.8;   // 本体の後ろの端 (当たり面の下の縁 = 半身の x = 0 から)
+md_xb   = 18.3;   // 舌の後ろの端
+md_z    = 3.0;    // 舌の下の面の高さ (ウェッジの段の厚さ)
+md_cy   = 0.15;   // 左右 (y) のすきま (片側)
+md_cz   = 0.1;    // 舌と段のすきま (段はブリッジで少し垂れるので)
+md_stop = 0.1;    // モジュールの当たり面を引っ込める量
+md_sx   = 16.0;   // ネジの位置 (x)
+md_sy   = 5.6;    // ネジの位置 (中心から ±y)。間に配線の溝が通る
+md_bolt = 2.3;    // M2 の通し穴
+md_csk_d = 4.2;   // 皿の座ぐりの上面での直径 (M2 皿小ねじの頭 Ø3.8〜4)
+md_nut  = 4.0;    // M2 ナットの二面幅
+md_rl_z  = 3.5;   // スライドレール (2026-12-02): モジュールの左右の側面の山形 (45°) の突条の中心の高さ
+md_rl_p  = 1.0;   // 突条の出 (高さ方向の幅は 2 倍)。ウェッジ側は同じ形の溝で、当たり面に開く。モジュールは当たり面側から
+                  // 後ろへ水平に差し込み、背が段に当たったところでネジ止めする。上下 (z) は前の端までレールで押さえる。
+                  // 45° の山形なので、どちらの部品も上面を下にしてサポート無しで印刷できる
+md_rl_c  = 0.15;  // レールのすきま (面に垂直)
+md_rl_x0 = 2.5;   // 突条の前の端 (スイッチ版のレバーの先の逃げが側面を抜けるので、その後ろから)
+md_nut_h = 1.0;   // ナットの掘り込みの深さ (ナット 1.6 のうち 0.6 は底から出る。M2x6 のネジ先とそろう)
 
 // ---------- 開閉検出 (ポゴピン版、sw_type = "pogo") ----------
 // R 側に 4 連のポゴピン (Mill-Max 825-22-004-10-001101)、L 側に 4 連の受け (ターゲット、319-10-104-30-008000)。
@@ -368,8 +398,8 @@ module sw_adds(side) if (sw_type != "pogo") sw_frame(side) sw_flip(side) let(hl 
         translate([0, -(sw_gap + sw_dy), z0]) cube([sw_pad_x, sw_gap + sw_dy - hl, 0.3 - z0]);
         // レバーを押す面 (当たり面から sw_pad_out 出る)。上の端は 45° (上面を下にして印刷するので、宙に浮かせない)
         if (sw_pad_out > 0) translate([0, -(sw_gap + sw_dy) + 0.2, 0]) hull() {
-            translate([-sw_pad_out, 0, z0]) cube([sw_pad_out + 0.01, sw_gap + sw_dy - hl - 0.2, z1 - z0]);
-            translate([0, 0, z0]) cube([0.01, sw_gap + sw_dy - hl - 0.2, z1 - z0 + sw_pad_out]);
+            translate([-sw_pad_out, 0, z0]) cube([sw_pad_out + 0.5, sw_gap + sw_dy - hl - 0.2, z1 - z0]);
+            translate([0, 0, z0]) cube([0.5, sw_gap + sw_dy - hl - 0.2, z1 - z0 + sw_pad_out]);
         }
     }
 
@@ -420,6 +450,58 @@ module sw_dummy0(x0) sw_use() {
 module sw_dummy(side) sw_frame(side) {
     if (sw_type == "pogo") pg_dummy0(side == "R");
     else sw_flip(side) sw_dummy0(sw_x0[side == "R" ? 0 : 1]);
+    // モジュールを留める M2 皿小ねじ (M2x6) とナット
+    for (sy = [-1, 1]) translate([md_sx, sy * md_sy, 0]) {
+        translate([0, 0, md_nut_h - 1.6]) cylinder(d = nut_cd(md_nut), h = 1.6, $fn = 6);
+        translate([0, 0, wedge_t - 6]) cylinder(d = 2, h = 6 - 0.9, $fn = 16);
+        translate([0, 0, wedge_t - 0.9]) cylinder(d1 = 2, d2 = 3.8, h = 0.9, $fn = 24);
+    }
+}
+
+/* ---------- 開閉検出のモジュール ---------- */
+// 以下は sw_frame の中 (R 向き、y はスイッチの中心から) の半身の座標
+// モジュールの外形 (板の厚さの中)
+module md_env() let(w = sw_gap - md_cy) {
+    translate([-5, -w, 0]) cube([5 + md_xa - 0.05, 2 * w, wedge_t]);
+    translate([md_xa - 0.06, -w, md_z]) cube([md_xb - md_xa + 0.06, 2 * w, wedge_t - md_z]);
+    // スライドレールの突条
+    for (sy = [-1, 1]) scale([1, sy, 1]) translate([md_rl_x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(md_xa - 0.05 - md_rl_x0)
+        polygon([[w - 0.01, md_rl_z - md_rl_p], [w + md_rl_p, md_rl_z], [w - 0.01, md_rl_z + md_rl_p]]);
+}
+// ウェッジから除く部分 (モジュールの入る場所)
+module md_wedge_cut() {
+    translate([-5, -sw_gap, -5]) cube([5 + md_xa, 2 * sw_gap, 20]);
+    translate([md_xa - 0.01, -sw_gap, md_z - md_cz]) cube([md_xb - md_xa + 0.3, 2 * sw_gap, 20]);
+    // スライドレールの溝 (当たり面から本体の後ろの端の少し先まで)
+    let(t = sw_gap - md_cy + md_rl_p + md_rl_c * sqrt(2), h = t - sw_gap + 0.01)
+        for (sy = [-1, 1]) scale([1, sy, 1]) translate([-5, 0, 0]) rotate([90, 0, 90]) linear_extrude(5 + md_xa + 0.5)
+            polygon([[sw_gap - 0.01, md_rl_z - h], [t, md_rl_z], [sw_gap - 0.01, md_rl_z + h]]);
+}
+// 配線: 底の溝 (ウェッジの段を通る) と、上面へ抜ける長穴
+module md_wire_cut() {
+    translate([md_xa - 2, -sw_wire_w / 2, -1]) cube([sw_xe() - md_xa + 2, sw_wire_w, 1 + 1.8]);
+    translate([sw_xe() - sw_wire_in, -sw_wire_w / 2, -20]) cube([sw_wire_in + sw_wire_out, sw_wire_w, 40]);
+}
+// ネジの穴: 通し穴と、上面の皿の座ぐり (モジュールの舌、wedge = false) か底のナットの掘り込み (ウェッジの段、wedge = true)
+module md_holes(wedge) for (sy = [-1, 1]) translate([md_sx, sy * md_sy, 0]) {
+    translate([0, 0, -1]) cylinder(d = md_bolt, h = wedge_t + 2, $fn = 24);
+    if (!wedge) translate([0, 0, wedge_t - (md_csk_d - md_bolt) / 2]) cylinder(d1 = md_bolt, d2 = md_csk_d + 0.02, h = (md_csk_d - md_bolt) / 2 + 0.01, $fn = 32);
+    if (wedge) translate([0, 0, -1]) cylinder(d = nut_cd(md_nut + 0.2), h = 1 + md_nut_h, $fn = 6);
+}
+// モジュール (world)
+module md_world(side) difference() {
+    union() {
+        difference() {
+            sw_frame(side) md_env();
+            translate([sgn(side) * md_stop, 0, 0]) stop_cut(side);
+        }
+        intersection() {
+            sw_adds(side);
+            sw_frame(side) translate([-10, -(sw_gap - md_cy), -10]) cube([50, 2 * (sw_gap - md_cy), 30]);
+        }
+    }
+    sw_cuts(side);
+    sw_frame(side) { md_wire_cut(); md_holes(false); }
 }
 
 /* ---------- パームレスト置き場 ---------- */
@@ -452,7 +534,6 @@ module wedge_world(side) {
     P = side == "L" ? P_L : P_R;
     H = side == "L" ? HOLES_L : HOLES_R;
     s = sgn(side);
-    sw_adds(side);
     difference() {
         linear_extrude(wedge_t) top2d(side);
         // ネジ: ケース底面に垂直
@@ -463,7 +544,7 @@ module wedge_world(side) {
         hn_cut(side);
         stop_cut(side);
         hn_corner_cut(side);
-        sw_cuts(side);
+        sw_frame(side) { md_wedge_cut(); md_wire_cut(); md_holes(true); }
         local3(side) for (f = ft_pos()) translate([f[0], f[1], -1]) cylinder(d = ft_d, h = 1 + ft_dep);
     }
 }
@@ -477,17 +558,17 @@ module coupon_world(side) {
     }
 }
 
-// テスト片: 開閉検出スイッチのポケットだけ切り出し (スイッチのはまり具合・配線の穴を確認)。R 側の形
-module coupon_sw_world(side = "R") mirror([side == "L" ? 1 : 0, 0, 0]) intersection() {
-    mirror([side == "L" ? 1 : 0, 0, 0]) wedge_world(side);
-    translate([-3, sw_yc - sw_gap, -3]) cube([sw_xe() + sw_wire_out + 5, 2 * sw_gap, 100]);
+// テスト片: モジュールの入る場所だけ切り出し (モジュールのはまり具合・ネジ・配線の穴を確認)。R 側の形
+module coupon_mod_world() intersection() {
+    wedge_world("R");
+    translate([-3, sw_yc - sw_gap - 4, -3]) cube([sw_xe() + sw_wire_out + 5, 2 * sw_gap + 8, 100]);
 }
 
 // 印刷用: 上面 (ケースが載る面) を下にして置く (x 軸まわりに 180° 返す。198.4 x 211.7 に収まる)。
 // ヒンジの掘り込み・軸筒の逃げ・ネジの座ぐりは上向きに開き、ブリッジは無い
 module print_pose(side) translate([-sgn(side) * x_off, 0, wedge_t]) rotate([180, 0, 0]) children();
 
-module world_side(side) { place(side) case_stl(side); wedge_world(side); }
+module world_side(side) { place(side) case_stl(side); wedge_world(side); md_world(side); }
 module case_simple(side) {
     difference() {
         linear_extrude(8.5) outline(side);
@@ -500,8 +581,8 @@ if (part == "w_hinge_L") { hinge_leaf("L"); sw_dummy("L"); }
 else if (part == "w_hinge_R") { hinge_leaf("R"); sw_dummy("R"); }
 else if (part == "w_case_L") place("L") case_simple("L");
 else if (part == "w_case_R") place("R") case_simple("R");
-else if (part == "w_wedge_L") wedge_world("L");
-else if (part == "w_wedge_R") wedge_world("R");
+else if (part == "w_wedge_L") { wedge_world("L"); md_world("L"); }
+else if (part == "w_wedge_R") { wedge_world("R"); md_world("R"); }
 else if (part == "w_rest_L") local3("L") rest_dummy();
 else if (part == "w_rest_R") local3("R") rest_dummy();
 else if (part == "projL") projection() world_side("L");
@@ -511,6 +592,7 @@ else if (part == "assembly") {
     for (side = ["L", "R"]) fold(side, use_th) {
         color("dimgray") place(side) case_stl(side);
         color("orange") wedge_world(side);
+        color("gold") md_world(side);
         color("silver") hinge_leaf(side);
         color("crimson") sw_dummy(side);
         color("#333", 0.5) local3(side) rest_dummy();
@@ -523,8 +605,12 @@ else if (part == "assembly") {
     print_pose("L") coupon_world("L");
 } else if (part == "coupon_R") {
     print_pose("R") coupon_world("R");
-} else if (part == "coupon_sw") {
-    print_pose("R") coupon_sw_world();
+} else if (part == "coupon_mod") {
+    print_pose("R") coupon_mod_world();
+} else if (part == "mod_R") {
+    print_pose("R") md_world("R");
+} else if (part == "mod_L") {
+    print_pose("L") md_world("L");
 } else if (part == "coupon_sw_L") {
     // L 側の形 (ポゴピン版の受け側の確認用)
     print_pose("L") coupon_sw_world("L");
