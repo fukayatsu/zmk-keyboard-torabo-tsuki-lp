@@ -19,6 +19,8 @@ SW_PARTS = {"mod_sw_R": "mod_R", "mod_sw_L": "mod_L"}
 # ポゴピン版 (sw_type="pogo"): 出力名 -> 元の part
 POGO_WORLD = ["w_hinge_L", "w_hinge_R", "w_wedge_L", "w_wedge_R"]  # 組立表示のポゴピン版 (build/*_pogo.stl)
 POGO_PARTS = {"mod_pogo_R": "mod_R", "mod_pogo_L": "mod_L"}
+# 基板版 (sw_type="pcb"): ウェッジに基板のくぼみがある (モジュールは無い)
+PCB_PARTS = {"wedge_L_pcb": "wedge_L", "wedge_R_pcb": "wedge_R", "coupon_pcb": "coupon_mod"}
 WORLD_PARTS = ["w_hinge_L", "w_hinge_R", "w_case_L", "w_case_R", "w_wedge_L", "w_wedge_R", "w_rest_L", "w_rest_R"]
 
 
@@ -39,17 +41,28 @@ def main() -> None:
             export(p, HERE / "stl" / f"{name}.stl")
         for name, p in POGO_PARTS.items():
             export(p, HERE / "stl" / f"{name}.stl", "pogo")
+        for name, p in PCB_PARTS.items():
+            export(p, HERE / "stl" / f"{name}.stl", "pcb")
     for p in WORLD_PARTS:
         export(p, BUILD / f"{p}.stl")
     for p in POGO_WORLD:
         export(p, BUILD / f"{p}_pogo.stl", "pogo")
+    for p in POGO_WORLD:
+        export(p, BUILD / f"{p}_pcb.stl", "pcb")
     data = {}
-    for p in WORLD_PARTS + [f"{p}_pogo" for p in POGO_WORLD]:
+    for p in WORLD_PARTS + [f"{p}_pogo" for p in POGO_WORLD] + [f"{p}_pcb" for p in POGO_WORLD]:
         data[p] = base64.b64encode((BUILD / f"{p}.stl").read_bytes()).decode()
-    for p in PRINT_PARTS + list(SW_PARTS) + list(POGO_PARTS):
+    for p in PRINT_PARTS + list(SW_PARTS) + list(POGO_PARTS) + list(PCB_PARTS):
         src = HERE / "stl" / f"{p}.stl"
         data[p] = base64.b64encode(src.read_bytes()).decode()
-    html = (HERE / "preview_template.html").read_text()
+    # 基板版の基板の絵 (pcb/gen_pcb.py が書き出した 3D レンダリング)
+    pcb = {}
+    for n in ("lapkit_R", "lapkit_L", "lapkit_flex"):
+        for side in ("top", "bottom"):
+            f = HERE / "pcb" / "out" / n / f"{n}_{side}.png"
+            if f.exists():
+                pcb[f"{n}_{side}"] = "data:image/png;base64," + base64.b64encode(f.read_bytes()).decode()
+    html = (HERE / "preview_template.html").read_text().replace("__PCB__", json.dumps(pcb))
     out = BUILD / "lap-kit-preview.html"
     out.write_text(html.replace("__DATA__", json.dumps(data)))
     print("  ", out.relative_to(HERE))

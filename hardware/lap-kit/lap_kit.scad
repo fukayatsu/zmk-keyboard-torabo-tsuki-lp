@@ -6,6 +6,7 @@
 // part = "assembly" | "wedge_L" | "wedge_R" | "mod_L" | "mod_R" | "coupon_L" | "coupon_R" | "coupon_mod"
 part = "assembly";
 // 開閉検出の方式: "switch" = マイクロスイッチ D2F-01L-D3 / "pogo" = 4 連のポゴピン (Mill-Max 825、R 側) と 4 連の受け (319、L 側)
+//   / "pcb" = JLCPCB で作る FR4 基板 (R: 横向きポゴピン、L: 横向きの受け) + フレキ基板の電極 (はんだ付け不要)
 // (mod_L/R・assembly の形が変わる。ウェッジは同じ)
 sw_type = "switch";
 
@@ -154,6 +155,38 @@ md_rl_p  = 1.0;   // 突条の出 (高さ方向の幅は 2 倍)。ウェッジ�
 md_rl_c  = 0.15;  // レールのすきま (面に垂直)
 md_rl_x0 = 2.5;   // 突条の前の端 (スイッチ版のレバーの先の逃げが側面を抜けるので、その後ろから)
 md_nut_h = 1.0;   // ナットの掘り込みの深さ (ナット 1.6 のうち 0.6 は底から出る。M2x6 のネジ先とそろう)
+
+// ---------- 開閉検出 (基板版、sw_type = "pcb"、2026-12-03) ----------
+// はんだ付けなしで組めるよう、JLCPCB で作る FR4 基板 (実装込み) とフレキ基板にする。印刷のモジュールは使わず、
+// 基板をウェッジに直接、上からの M2 皿小ねじ 2 本と底のナットで留める。設計データは pcb/ (KiCad)。
+// R の基板: 横向き 4 極ポゴピン Xinyangze YZ165615055F-04025-02 (LCSC C54799748。2.50 ピッチ、ハウジング 11 x 3.5 x 2.5、
+//   ピンの軸は基板面から 1.3、ハウジングの前から自由長 2.0・作動位置 0.5 (押し込み 1.5)、1 本 120 g)
+// L の基板: 横向き 4 極の受け Mill-Max 399-10-104-10-008000 (平らな面 Ø1.78、2.54 ピッチ、絶縁体 10.16 x 2.79 x 2.54、
+//   面の中心は基板面から 1.27、足の列は面から 5.59 後ろ・Ø0.46、基板の裏へ約 1.6 出る)
+// どちらも FPC コネクタ JUSHUO AFA07 (1.0 ピッチ 4 極、高さ 2.5。R は下接点 -S04FCA、L は上接点 -S04ECA) で
+// フレキ基板 (電池の + 極に挟む電極) とつなぐ。フレキは左右同じもの (L は裏返して使うので接点の向きが逆)。
+// 基板 (16.0 x 15.6 x 厚さ 1.6) は部品面を上 (ウェッジの中) に向け、底から掘ったくぼみにはめる。基板の下の面は
+// ウェッジの底と面一。部品はその上の空洞 (天井 pb_cz) に入り、基板がふたになる。受けの足とナットは底から約 1.6 出る。
+// ピンの軸は半身の z = 2.9。ハウジングの前・受けの面は、軸の高さで当たり面から pb_rec 後ろ (開いたときのすきま
+// 2 * pb_rec = 0.47、押し込み約 1.5)。たたんだとき、ピンの先は当たり面から約 1.8 出る。
+pb_w    = 15.6;   // 基板の幅 (y)
+pb_l    = 16.0;   // 基板の長さ (x)
+pb_t    = 1.6;    // 基板の厚さ
+pb_clr  = 0.15;   // 基板のまわりのすきま
+pb_ax   = 1.3;    // ピンの軸・受けの面の中心の高さ (基板の部品面から)
+pb_rec  = 0.236;  // ハウジングの前 / 受けの面を、軸の高さで当たり面から引っ込める量
+pb_ovh  = 0.2;    // ハウジングの前 / 受けの面が基板の前の端から出る量
+pb_cz   = 4.25;   // 部品の空洞の天井 (ハウジング 2.5 + 基板 1.6 + すきま)
+pb_seat = 0.75;   // 基板を受ける段の幅 (左右)
+pb_su   = 8.0;    // ネジの位置 (基板の前の端から)
+pb_sy   = 5.8;    // ネジの位置 (中心から ±y)
+pb_boss = 4.0;    // ネジのまわりの柱 (天井から基板まで。締める力を受ける)
+pb_fw   = 7.2;    // フレキの通り道の幅 (フレキの端は幅 5.0)
+pb_fz   = 3.0;    // フレキの通り道の天井
+pb_pin_out = 0.4; // 確認用の形で、ピンの先がハウジングの前から出る量 (押された位置。たたむ確認では 2.0)
+function pb_xs(z) = -(z - hn_za) * tan(use_th);              // 当たり面の x (半身の座標、R 向き)
+function pb_xf() = pb_xs(pb_t + pb_ax) + pb_rec;             // ハウジングの前 / 受けの面
+function pb_xb() = pb_xf() + pb_ovh;                         // 基板の前の端
 
 // ---------- 開閉検出 (ポゴピン版、sw_type = "pogo") ----------
 // R 側に 4 連のポゴピン (Mill-Max 825-22-004-10-001101)、L 側に 4 連の受け (ターゲット、319-10-104-30-008000)。
@@ -447,13 +480,58 @@ module sw_dummy0(x0) sw_use() {
     }
     for (dy = [-5.08, 0, 5.08]) translate([x0 + sw_h, dy - 1.1, sw_zb + sw_th / 2 - 0.15]) cube([3.5, 2.2, 0.4]);
 }
-module sw_dummy(side) sw_frame(side) {
+module sw_dummy(side) sw_frame(side) if (sw_type == "pcb") pb_dummy0(side == "R"); else {
     if (sw_type == "pogo") pg_dummy0(side == "R");
     else sw_flip(side) sw_dummy0(sw_x0[side == "R" ? 0 : 1]);
     // モジュールを留める M2 皿小ねじ (M2x6) とナット
     for (sy = [-1, 1]) translate([md_sx, sy * md_sy, 0]) {
         translate([0, 0, md_nut_h - 1.6]) cylinder(d = nut_cd(md_nut), h = 1.6, $fn = 6);
         translate([0, 0, wedge_t - 6]) cylinder(d = 2, h = 6 - 0.9, $fn = 16);
+        translate([0, 0, wedge_t - 0.9]) cylinder(d1 = 2, d2 = 3.8, h = 0.9, $fn = 24);
+    }
+}
+
+/* ---------- 開閉検出 (基板版) ---------- */
+// 以下は sw_frame の中 (R 向き) の半身の座標。ウェッジから除く部分
+module pb_cut() let(hw = pb_w / 2 + pb_clr, xe = pb_xb() + pb_l + 0.2) {
+    difference() {
+        union() {
+            // 基板のくぼみ (底と面一)
+            translate([-5, -hw, -5]) cube([5 + xe, 2 * hw, 5 + pb_t + 0.05]);
+            // 部品の空洞
+            translate([-5, -(hw - pb_seat), -5]) cube([5 + xe, 2 * (hw - pb_seat), 5 + pb_cz]);
+        }
+        // ネジのまわりの柱 (基板の上の面まで)
+        for (sy = [-1, 1]) translate([pb_xb() + pb_su, sy * pb_sy, pb_t + 0.05]) cylinder(d = pb_boss, h = 10, $fn = 32);
+    }
+    // フレキの通り道 (底に開く) と、上面へ抜ける長穴
+    translate([xe - 0.01, -pb_fw / 2, -5]) cube([sw_xe() - xe + 0.01, pb_fw, 5 + pb_fz]);
+    translate([sw_xe() - sw_wire_in, -pb_fw / 2, -20]) cube([sw_wire_in + sw_wire_out, pb_fw, 40]);
+    // ネジ (上面に皿)
+    for (sy = [-1, 1]) translate([pb_xb() + pb_su, sy * pb_sy, 0]) {
+        translate([0, 0, -1]) cylinder(d = md_bolt, h = wedge_t + 2, $fn = 24);
+        translate([0, 0, wedge_t - (md_csk_d - md_bolt) / 2]) cylinder(d1 = md_bolt, d2 = md_csk_d + 0.02, h = (md_csk_d - md_bolt) / 2 + 0.01, $fn = 32);
+    }
+}
+// 基板と部品の形 (確認用)。pin = true で R (ポゴピン)、false で L (受け)
+module pb_dummy0(pin) {
+    difference() {
+        translate([pb_xb(), -pb_w / 2, 0]) cube([pb_l, pb_w, pb_t]);
+        for (sy = [-1, 1]) translate([pb_xb() + pb_su, sy * pb_sy, -1]) cylinder(d = 2.4, h = 5, $fn = 16);
+    }
+    if (pin) {
+        translate([pb_xf(), -5.5, pb_t]) cube([3.5, 11, 2.5]);
+        for (i = [-1.5 : 1.5]) translate([pb_xf() + 0.01, i * 2.5, pb_t + pb_ax]) rotate([0, -90, 0]) cylinder(d = 1.0, h = pb_pin_out, $fn = 16);
+    } else {
+        translate([pb_xf(), -5.08, pb_t]) cube([2.79, 10.16, 2.54]);
+        for (i = [-1.5 : 1.5]) translate([pb_xf() + 5.59, i * 2.54, -1.6]) cylinder(d = 0.46, h = pb_t + 1.6 + 1.27, $fn = 12);
+    }
+    // FPC コネクタ (AFA07、11 x 5.3 x 2.5)
+    translate([pb_xb() + 10.4, -5.5, pb_t]) cube([5.3, 11, 2.5]);
+    // M2x8 皿小ねじとナット (ナットは基板の下)
+    for (sy = [-1, 1]) translate([pb_xb() + pb_su, sy * pb_sy, 0]) {
+        translate([0, 0, -1.6]) cylinder(d = nut_cd(md_nut), h = 1.6, $fn = 6);
+        translate([0, 0, wedge_t - 8]) cylinder(d = 2, h = 8 - 0.9, $fn = 16);
         translate([0, 0, wedge_t - 0.9]) cylinder(d1 = 2, d2 = 3.8, h = 0.9, $fn = 24);
     }
 }
@@ -489,7 +567,7 @@ module md_holes(wedge) for (sy = [-1, 1]) translate([md_sx, sy * md_sy, 0]) {
     if (wedge) translate([0, 0, -1]) cylinder(d = nut_cd(md_nut + 0.2), h = 1 + md_nut_h, $fn = 6);
 }
 // モジュール (world)
-module md_world(side) difference() {
+module md_world(side) if (sw_type != "pcb") difference() {
     union() {
         difference() {
             sw_frame(side) md_env();
@@ -544,7 +622,7 @@ module wedge_world(side) {
         hn_cut(side);
         stop_cut(side);
         hn_corner_cut(side);
-        sw_frame(side) { md_wedge_cut(); md_wire_cut(); md_holes(true); }
+        sw_frame(side) { if (sw_type == "pcb") pb_cut(); else { md_wedge_cut(); md_wire_cut(); md_holes(true); } }
         local3(side) for (f = ft_pos()) translate([f[0], f[1], -1]) cylinder(d = ft_d, h = 1 + ft_dep);
     }
 }
