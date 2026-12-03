@@ -103,7 +103,7 @@ D2F-01L-D3 は要らない。在庫と価格は注文時に確認する。はま
 | たたんだとき | レバーの先が最大 3.5 mm 出る (曲げやすい) | 右はピンの先 4 本が 1.7 mm 出る。金属が 2・3 番 (2.54 mm 間隔) にまたがると右の電源が、左の受けの 1・4 番にまたがると左の電源が入る (電池 1 本なので短絡・発熱はしない) |
 | 入り切り | カチッと切り替わる | 触れ始めにばたつく可能性がある |
 
-## 基板版 (`sw_type = "pcb"`、2026-12-03。設計中・未検証)
+## 基板版 (`sw_type = "pcb"`、2026-12-03。未製作)
 
 はんだ付けなしで組めるよう、開閉検出を JLCPCB で作る基板 (実装込み) とフレキ基板にする版。印刷のモジュールは使わず、基板をウェッジに直接ネジ止めする。設計データは `pcb/` (KiCad。`python3 pcb/gen_pcb.py` で基板・ガーバー・部品表・配置ファイルを作り直す)。
 
@@ -126,6 +126,107 @@ D2F-01L-D3 は要らない。在庫と価格は注文時に確認する。はま
 - ウェッジ: `stl/wedge_L_pcb.stl`、`stl/wedge_R_pcb.stl`。くぼみだけのテスト片は `stl/coupon_pcb.stl`。フレキの通り道は底の溝 (幅 7.2 mm) から、これまでと同じ位置の長穴 (幅 7.2 mm に広げた) で上面へ抜ける。
 - 発注の注意: 左の受けは JLCPCB の通常在庫に無く、取り寄せ (Global Sourcing) か支給になる (納期と検品料が増える)。FPC コネクタの固定パッドの位置と、配置ファイル (CPL) の部品の向きは、データシートの図面から起こしたもので、発注画面の配置プレビューで必ず確認する。
 - 未確認: 基板もウェッジもまだ作っていない。受けの面が絶縁体の前と面一かどうか (平らな面の品の図面は未入手で、すり鉢形の品の図面からの推定)、ポゴピンの薄い金めっき (3 µin、寿命 1 万回) の持ち。
+
+### 基板版の発注手順 (JLCPCB)
+
+発注は 3 件 (右の基板、左の基板、フレキ)。ファイルは `pcb/out/` の下。発注画面は実際には操作していないので、項目名は違うことがある。
+
+**0. 先に確認すること (左の基板の受け)**
+
+左の基板に載せる Mill-Max 399-10-104-10-008000 は JLCPCB の通常在庫に無い。
+
+1. ログインして、Parts Manager の Global Sourcing で品番を検索する。
+2. 取り寄せられるなら、先に部品だけ注文する。部品が JLCPCB の倉庫に届いてから (審査 1〜3 日 + 9〜20 営業日ほど)、左の基板の実装を発注できる。
+3. 取り寄せられないなら、DigiKey や Mouser で買って JLCPCB に支給するか、受けだけ自分ではんだ付けする。
+
+右の基板とフレキは、これを待たずに発注できる。
+
+**1. 右の基板 (ポゴピン側)**
+
+1. 見積もり画面に `lapkit_R/lapkit_R_gerber.zip` をアップロードする。
+2. 2 層、厚さ 1.6 mm、枚数 5 (最小)。表面処理は、基板の上に接点が無いので HASL でも ENIG でもよい。
+3. 「PCB Assembly」をオンにし、実装面は Top、実装枚数は 2 か 5。
+4. 部品表に `lapkit_R/lapkit_R_bom.csv`、配置ファイルに `lapkit_R/lapkit_R_cpl.csv` をアップロードする。
+5. 部品の照合画面で、ポゴピン C54799748 と FPC コネクタ C262710 が在庫ありで選ばれていることを確かめる。
+6. **配置プレビューで部品の位置と向きを確かめる。** ずれていたら画面上で回転・移動して直す。ポゴピンはピンの先が基板の端から外へ出る向き、FPC コネクタは差し込み口が反対側の端を向く向き。
+
+**2. 左の基板 (受け側)**
+
+右と同じ手順で、ファイルは `lapkit_L/` のもの。違いは次の 2 点。
+
+- 受けは足を穴に通す部品なので、手はんだの追加料金がかかる。Economic で受け付けられなければ Standard を選ぶ。
+- 受けは、0 で取り寄せた (または支給した) 自分の在庫から選ぶ。FPC コネクタは C262731 (上接点。右の C262710 と取り違えない)。
+
+FR4 基板は備考なしで発注できる。念のため入れるなら:
+
+```
+Please check the orientation of J1 and J2 against the silkscreen/fab outline
+before assembly, and contact me if the placement looks wrong.
+```
+
+**3. フレキ基板**
+
+1. 基板の種類を「Flex」にして、`lapkit_flex/lapkit_flex_gerber.zip` をアップロードする。
+2. 2 層、厚さ 0.11〜0.12 mm、ENIG、枚数 5 (1 台に 2 枚使う)。
+3. 補強板 (Stiffener) は PI 0.2 mm。
+4. 実装は無し。
+5. 備考欄 (Remark) に次の英文を入れる。注文番号の印字は、発注画面に「Remove Order Number」や位置の指定があればそちらでも指定する。
+
+```
+1. Stiffener: PI 0.2 mm on the BOTTOM side only, at the area marked by the
+   rectangle on the User.Drawings layer (the last 6 mm of the connector tail,
+   full width). Total thickness at the gold finger area should be 0.3 mm.
+   The gold fingers are on the TOP side.
+
+2. The round pad (diameter 6.4 mm) exists on both TOP and BOTTOM at the same
+   position. This is intentional: the two pads are different nets and must
+   NOT be connected. There is no via or hole in this pad. Please keep both
+   pads exposed (no coverlay) with ENIG finish.
+
+3. The lines on the User.Comments layer are fold-line references only.
+   No processing is needed for them.
+
+4. Please do not add any order number or marking on the round pads or
+   the gold fingers.
+```
+
+**届いたあと**
+
+- フレキを基板のコネクタに差して、差し込みの深さと接点の合い方を確かめる。
+- 右と左の基板を向かい合わせて、ピンと受けの位置が合うかを見る。
+- テスト片 `stl/coupon_pcb.stl` で基板のはまりを見てから、ウェッジ (`stl/wedge_*_pcb.stl`) を印刷して組む。
+
+### ウェッジと電池カバーを JLC3DP に発注する場合
+
+自分で印刷せずに、基板と一緒に JLC3DP (JLCPCB の 3D プリント) へ出す場合の手順。torabo-tsuki LP 本体のビルドガイド (電池カバーなどの発注) と同じ流れ。実際にはまだ発注しておらず、材料の名前と価格は発注画面で確かめること。
+
+**出すファイル (`stl/` の下)**
+
+| ファイル | 大きさ [mm] | 体積 | 数 |
+|---|---|---|---|
+| `wedge_R_pcb.stl` | 193.7 × 209.7 × 5.4 | 約 156 cm³ | 1 |
+| `wedge_L_pcb.stl` | 193.7 × 209.5 × 5.4 | 約 156 cm³ | 1 |
+| `cover_thin_R_flex.stl` | 38.5 × 67.0 × 18.2 | 約 9 cm³ | 1 |
+| `cover_thin_L_flex.stl` | 38.5 × 67.0 × 18.2 | 約 9 cm³ | 1 |
+| `coupon_pcb.stl` (基板のはまりを見るテスト片。任意) | 24.4 × 25.4 × 5.4 | 約 2 cm³ | 1 |
+
+**手順**
+
+1. jlc3dp.com (JLCPCB と同じアカウント) の見積もり画面に、STL をまとめてアップロードする。単位は mm。
+2. 材料を選ぶ。
+   - 電池カバー: 本体のビルドガイドと同じでよい (樹脂の SLA か、ナイロンの MJF / SLS)。
+   - ウェッジ: 薄くて広い板 (厚さ 5.4 mm) なので反りやすい。反りにくいナイロン (MJF か SLS の PA12) を第一候補にする。樹脂の SLA は安いが、薄い板は反りと割れのおそれがある。
+3. 商品の種類 (Product Description) は、電池カバーは `Enclosure` → `Plastic Enclosure`、ウェッジは `Office Appliance` → `Plastic Keyboard Enclosure` (本体のビルドガイドの指定に合わせる)。
+4. サムネイルの下に「印刷リスク」が出たら内容を読む。ウェッジは「薄い板で反る」、電池カバーは「壁が薄い」と出ることがある。承知のうえで「はい」にチェックする。
+5. ネジ穴のタップなどの追加工は頼まない (ネジはすべてナットで受ける)。
+6. カートに入れて注文する。基板と同じ時期に出しても、3D プリントは別の注文・別の発送になる。
+
+**注意**
+
+- すきまは家庭用の FDM プリンタ (PLA) に合わせてある (基板のまわり 0.15 mm、ヒンジの掘り込み、ネジ穴など)。JLC3DP の寸法の公差は方式ごとに違う (おおよそ ±0.2〜0.3 mm) ので、基板やヒンジがきつい・ゆるいことがある。先にテスト片 `coupon_pcb.stl` だけ出して、基板のはまりを見てからウェッジを出すと安全 (すきまは `lap_kit.scad` の `pb_clr` で変える)。
+- ウェッジは 1 枚の最大寸法が約 210 mm。選んだ材料・方式の最大造形サイズに入るかは、アップロード時の判定で確かめる。
+- ウェッジが反って届くと、ケースとの合わせ面とヒンジの当たり面の精度に影響する。反りが気になるなら、ウェッジだけ自分で印刷する (下の「印刷」) 手もある。
+- 電池カバーの溝 (フレキの通り道) は深さ 0.5 mm。細かい形ではないので、どの方式でも出る。
 
 ## 印刷
 
