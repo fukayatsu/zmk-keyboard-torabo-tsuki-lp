@@ -29,6 +29,11 @@ pl_t     = 5.4;   // 板の厚さ (ウェッジ・置き場で共通)
 // 皿の座ぐりで頭は上面と面一になり、上には何も出ない。ネジはケースの外 (左右の間) に来るので、
 // 左右の間隔を広げ (x_off)、ウェッジの内側にヒンジ用の張り出し (hn_tab) を足す。
 // 寸法はメーカー図 (2026-11-12 確認): 全長 32・開いた幅 36・穴ピッチ 18 × 21・M4 穴 Ø4.3・板厚 1.2・軸筒 Ø7.5・取付面から軸 4.25
+// JLC3DP に出す版 (-D jlc3dp=true)。JLC3DP の設計ガイドライン (穴の公差 ±0.3 mm で小さくなる側に寄る、
+// 組み合わせる部品のすきまは 0.2 mm 以上) に合わせて、M2 の通し穴・皿の座ぐり・M4 ナットの穴を 0.3 mm 広げ、
+// 基板のまわりのすきまを 0.25 mm にする。自分で印刷する版 (false) の寸法は変えない
+jlc3dp = false;
+fit_h  = jlc3dp ? 0.3 : 0;
 hn_len   = 32;    // 全長 (軸方向)
 hn_w     = 18;    // 軸の中心から羽根の端まで (開いた幅 36 の半分)
 hn_t     = 1.2;   // 羽根の板厚
@@ -42,9 +47,9 @@ hn_ycs   = [-26, -76];  // 丁番の中心 (world y)。2 個を同じ軸 (中心
                         //  丁番どうしの間は 18 mm、奥・手前の余白は約 12 mm。いちばん奥の皿の座ぐり Ø9 と
                         //  ケースのすきまは約 0.4 mm で、これ以上奥へは寄せられない)
 hn_bolt  = 4.5;   // M4 ボルトの通し穴
-hn_csk_d = 9.0;   // 皿の座ぐりの上面での直径 (六角穴付き皿ボルト M4 の頭 Ø8.96 以下。90° の円錐、深さ 2.25)。
+hn_csk_d = 9.0 + fit_h;   // 皿の座ぐりの上面での直径 (六角穴付き皿ボルト M4 の頭 Ø8.96 以下。90° の円錐、深さ 2.25)。
                   // 上面を下にして印刷するので 45° の円錐はブリッジなしで出る
-hn_nut   = 7;     // M4 薄型ナット (3 種) の二面幅
+hn_nut   = 7 + fit_h;     // M4 薄型ナット (3 種) の二面幅
 hn_nut_h = 2.4;   // 薄型ナットの厚さ
 hn_tip   = 0.2;   // ナットから出るネジ先の目安 (M4x8: 板 5.4 + ナット 2.4 = 7.8)
 hn_er    = 5;     // 張り出しの内側の縁 (当たり面) の前後の角の R (たたんだとき上に来る角)
@@ -145,8 +150,8 @@ md_cz   = 0.1;    // 舌と段のすきま (段はブリッジで少し垂れる
 md_stop = 0.1;    // モジュールの当たり面を引っ込める量
 md_sx   = 16.0;   // ネジの位置 (x)
 md_sy   = 5.6;    // ネジの位置 (中心から ±y)。間に配線の溝が通る
-md_bolt = 2.3;    // M2 の通し穴
-md_csk_d = 4.2;   // 皿の座ぐりの上面での直径 (M2 皿小ねじの頭 Ø3.8〜4)
+md_bolt = 2.3 + fit_h;    // M2 の通し穴
+md_csk_d = 4.2 + fit_h;   // 皿の座ぐりの上面での直径 (M2 皿小ねじの頭 Ø3.8〜4)
 md_nut  = 4.0;    // M2 ナットの二面幅
 md_rl_z  = 3.5;   // スライドレール (2026-12-02): モジュールの左右の側面の山形 (45°) の突条の中心の高さ
 md_rl_p  = 1.0;   // 突条の出 (高さ方向の幅は 2 倍)。ウェッジ側は同じ形の溝で、当たり面に開く。モジュールは当たり面側から
@@ -172,7 +177,7 @@ md_nut_h = 1.0;   // ナットの掘り込みの深さ (ナット 1.6 のうち 
 pb_w    = 15.6;   // 基板の幅 (y)
 pb_l    = 16.0;   // 基板の長さ (x)
 pb_t    = 1.6;    // 基板の厚さ
-pb_clr  = 0.15;   // 基板のまわりのすきま
+pb_clr  = jlc3dp ? 0.25 : 0.15;   // 基板のまわりのすきま
 pb_ax   = 1.3;    // ピンの軸・受けの面の中心の高さ (基板の部品面から)
 pb_rec  = 0.236;  // ハウジングの前 / 受けの面を、軸の高さで当たり面から引っ込める量
 pb_ovh  = 0.2;    // ハウジングの前 / 受けの面が基板の前の端から出る量
@@ -245,7 +250,7 @@ ft_dep   = 0.5;   // くぼみの深さ (ゴムは底から 1.7 出る)
 function ft_pos() = [[144, -10], [144, -90],
     [pr_cx, pr_cy] + rot2(pr_rot, [pr_w / 2 - 9, -pr_d / 2 + 9])];
 
-screw_d   = 2.4;  // M2 通し穴
+screw_d   = 2.4 + fit_h;  // M2 通し穴
 head_d    = 4.6;  // なべ頭用ザグリ
 skin      = 1.5;  // ザグリ天井 (=ケース底面からの肉厚) -> M2x6 想定 (ケース側に Ø5x0.7 座ぐりあり)
 
@@ -480,6 +485,21 @@ module sw_dummy0(x0) sw_use() {
     }
     for (dy = [-5.08, 0, 5.08]) translate([x0 + sw_h, dy - 1.1, sw_zb + sw_th / 2 - 0.15]) cube([3.5, 2.2, 0.4]);
 }
+// フレキ基板の形 (確認用、基板版)。寸法は pcb/gen_flex.py と合わせる。電極 → 腕 → 縦の帯 → 端
+fx_t = 0.2;
+module fx_dummy(side) {
+    // 端: 底の溝をまっすぐ進み、基板の FPC コネクタへ (基板の上 1.0)
+    sw_frame(side) translate([pb_xb() + 12.1, -2.5, pb_t + 1.0]) cube([sw_xe() - pb_xb() - 12.1 - 0.1, 5.0, fx_t]);
+    local3(side) translate([0, 0, wedge_t]) {
+        // 縦の帯: ケースの内側の辺の外 0.2。電池ボックスの側面とカバーの間
+        translate([-0.2 - fx_t, -54.6, -2.7]) cube([fx_t, 5.7, 16.3]);
+        // 腕: 電池ボックスの低い側壁の上
+        translate([-0.2 - fx_t, -54.6 - fx_t, 10.6]) cube([5.0 + fx_t, fx_t, 3.0]);
+        // 電極: 電池の + 極の前 (中心は辺から 8.5、高さ 9.95)
+        translate([4.8, -54.6 - fx_t, 6.25]) cube([7.4, fx_t, 7.35]);
+        translate([8.5, -54.6 - fx_t / 2, 9.95]) rotate([90, 0, 0]) cylinder(d = 6.4, h = fx_t + 0.3, center = true, $fn = 32);
+    }
+}
 module sw_dummy(side) sw_frame(side) if (sw_type == "pcb") pb_dummy0(side == "R"); else {
     if (sw_type == "pogo") pg_dummy0(side == "R");
     else sw_flip(side) sw_dummy0(sw_x0[side == "R" ? 0 : 1]);
@@ -528,10 +548,10 @@ module pb_dummy0(pin) {
     }
     // FPC コネクタ (AFA07、11 x 5.3 x 2.5)
     translate([pb_xb() + 10.4, -5.5, pb_t]) cube([5.3, 11, 2.5]);
-    // M2x8 皿小ねじとナット (ナットは基板の下)
+    // M2x7 皿小ねじとナット (ナットは基板の下。ネジ先はナットの下の面と面一 = 底から 1.6。ゴム足は 1.7)
     for (sy = [-1, 1]) translate([pb_xb() + pb_su, sy * pb_sy, 0]) {
         translate([0, 0, -1.6]) cylinder(d = nut_cd(md_nut), h = 1.6, $fn = 6);
-        translate([0, 0, wedge_t - 8]) cylinder(d = 2, h = 8 - 0.9, $fn = 16);
+        translate([0, 0, wedge_t - 7]) cylinder(d = 2, h = 7 - 0.9, $fn = 16);
         translate([0, 0, wedge_t - 0.9]) cylinder(d1 = 2, d2 = 3.8, h = 0.9, $fn = 24);
     }
 }
@@ -661,6 +681,8 @@ else if (part == "w_case_L") place("L") case_simple("L");
 else if (part == "w_case_R") place("R") case_simple("R");
 else if (part == "w_wedge_L") { wedge_world("L"); md_world("L"); }
 else if (part == "w_wedge_R") { wedge_world("R"); md_world("R"); }
+else if (part == "w_flex_L") fx_dummy("L");
+else if (part == "w_flex_R") fx_dummy("R");
 else if (part == "w_rest_L") local3("L") rest_dummy();
 else if (part == "w_rest_R") local3("R") rest_dummy();
 else if (part == "projL") projection() world_side("L");

@@ -21,12 +21,13 @@ POGO_WORLD = ["w_hinge_L", "w_hinge_R", "w_wedge_L", "w_wedge_R"]  # 組立表�
 POGO_PARTS = {"mod_pogo_R": "mod_R", "mod_pogo_L": "mod_L"}
 # 基板版 (sw_type="pcb"): ウェッジに基板のくぼみがある (モジュールは無い)
 PCB_PARTS = {"wedge_L_pcb": "wedge_L", "wedge_R_pcb": "wedge_R", "coupon_pcb": "coupon_mod"}
+FLEX_WORLD = ["w_flex_L", "w_flex_R"]  # 基板版のフレキ基板 (組立表示)
 WORLD_PARTS = ["w_hinge_L", "w_hinge_R", "w_case_L", "w_case_R", "w_wedge_L", "w_wedge_R", "w_rest_L", "w_rest_R"]
 
 
-def export(part: str, out: pathlib.Path, sw_type: str = "switch") -> None:
+def export(part: str, out: pathlib.Path, sw_type: str = "switch", jlc3dp: bool = False) -> None:
     subprocess.run(
-        ["openscad", "-D", f'part="{part}"', "-D", f'sw_type="{sw_type}"', "--export-format", "binstl",
+        ["openscad", "-D", f'part="{part}"', "-D", f'sw_type="{sw_type}"', "-D", f"jlc3dp={'true' if jlc3dp else 'false'}", "--export-format", "binstl",
          "-o", str(out), "lap_kit.scad"],
         cwd=HERE, check=True, capture_output=True)
     print("  ", out.relative_to(HERE))
@@ -43,14 +44,17 @@ def main() -> None:
             export(p, HERE / "stl" / f"{name}.stl", "pogo")
         for name, p in PCB_PARTS.items():
             export(p, HERE / "stl" / f"{name}.stl", "pcb")
+            export(p, HERE / "stl" / f"{name}_jlc3dp.stl", "pcb", True)   # JLC3DP に出す版 (穴とすきまを広げる)
     for p in WORLD_PARTS:
         export(p, BUILD / f"{p}.stl")
     for p in POGO_WORLD:
         export(p, BUILD / f"{p}_pogo.stl", "pogo")
     for p in POGO_WORLD:
         export(p, BUILD / f"{p}_pcb.stl", "pcb")
+    for p in FLEX_WORLD:
+        export(p, BUILD / f"{p}.stl", "pcb")
     data = {}
-    for p in WORLD_PARTS + [f"{p}_pogo" for p in POGO_WORLD] + [f"{p}_pcb" for p in POGO_WORLD]:
+    for p in WORLD_PARTS + [f"{p}_pogo" for p in POGO_WORLD] + [f"{p}_pcb" for p in POGO_WORLD] + FLEX_WORLD:
         data[p] = base64.b64encode((BUILD / f"{p}.stl").read_bytes()).decode()
     for p in PRINT_PARTS + list(SW_PARTS) + list(POGO_PARTS) + list(PCB_PARTS):
         src = HERE / "stl" / f"{p}.stl"
