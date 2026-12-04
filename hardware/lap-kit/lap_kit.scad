@@ -548,11 +548,37 @@ module pb_dummy0(pin) {
     }
     // FPC コネクタ (AFA07、11 x 5.3 x 2.5)
     translate([pb_xb() + 10.4, -5.5, pb_t]) cube([5.3, 11, 2.5]);
-    // M2x7 皿小ねじとナット (ナットは基板の下。ネジ先はナットの下の面と面一 = 底から 1.6。ゴム足は 1.7)
+    // M2x8 皿小ねじとナット (ナットは底のふたのくぼみの中。ネジ先はふたの下の面の 0.4 手前: 板 5.4 + ふた 3.0 = 8.4)
     for (sy = [-1, 1]) translate([pb_xb() + pb_su, sy * pb_sy, 0]) {
-        translate([0, 0, -1.6]) cylinder(d = nut_cd(md_nut), h = 1.6, $fn = 6);
-        translate([0, 0, wedge_t - 7]) cylinder(d = 2, h = 7 - 0.9, $fn = 16);
+        translate([0, 0, -pc_t]) cylinder(d = nut_cd(md_nut), h = 1.6, $fn = 6);
+        translate([0, 0, wedge_t - 8]) cylinder(d = 2, h = 8 - 0.9, $fn = 16);
         translate([0, 0, wedge_t - 0.9]) cylinder(d1 = 2, d2 = 3.8, h = 0.9, $fn = 24);
+    }
+}
+
+// 基板版の底のふた (左右共通)。基板の裏 (左は受けの足のはんだ付け部が出る) と、フレキの通る溝・長穴の下を覆う。
+// 基板と同じ M2 ネジ 2 本で共締めし、ナットはふたの下の面のくぼみに沈める。底から pc_t 出る (ヒンジの軸筒は 6.8 出る)
+pc_t    = 3.0;    // ふたの厚さ (受けの足 1.6 + すきま 0.3 + 底の皮 1.1。JLC3DP の最小の壁厚 0.8〜1.0 以上にする)
+pc_w    = 17.0;   // 幅 (y)。2 個のヒンジの掘り込みの間 (17.4) に収める
+pc_x0   = 0.5;    // 前の端 (当たり面より内側)
+pc_lead = 1.9;    // 受けの足の逃げの深さ
+pc_lc   = 0.35;   // 足の逃げの面取りと、いちばん外の足とのすきま
+function pc_x1() = sw_xe() + sw_wire_out + 0.8;   // 後ろの端 (長穴の先まで)
+module pb_cover0() difference() {
+    translate([pc_x0, -pc_w / 2, -pc_t]) cube([pc_x1() - pc_x0, pc_w, pc_t]);
+    // 受けの足の逃げ (右では使わないが、左右で同じ部品にする)
+    // 足の逃げ。ネジ側の角は、ナットのくぼみの面と平行 (30°) に落とす (落とさないと角がくぼみに突き抜ける)
+    let(lx = pb_xf() + 5.59, ly = 3.81, d = 0.23 + pc_lc,
+        ya = ly + (d - cos(30) * 1.0) / sin(30), xa = lx + (d - sin(30) * (4.6 - ly)) / cos(30))
+        translate([0, 0, -pc_lead]) linear_extrude(pc_lead + 1)
+            polygon([[lx - 1.0, -4.6], [xa, -4.6], [lx + 1.0, -ya], [lx + 1.0, ya], [xa, 4.6], [lx - 1.0, 4.6]]);
+    for (sy = [-1, 1]) translate([pb_xb() + pb_su, sy * pb_sy, 0]) {
+        translate([0, 0, -pc_t - 1]) cylinder(d = md_bolt, h = pc_t + 2, $fn = 24);
+        // ナットのくぼみ。側面との間に薄い壁が残らないよう、外側の側面まで抜く (ナットは横から入れてもよい)
+        translate([0, 0, -pc_t - 0.01]) hull() {
+            cylinder(d = nut_cd(md_nut + 0.2 + fit_h), h = 1.6 + 0.01, $fn = 6);
+            translate([-(md_nut + 0.2 + fit_h) / 2, sy * 4, 0]) cube([md_nut + 0.2 + fit_h, 0.1, 1.6 + 0.01]);
+        }
     }
 }
 
@@ -587,7 +613,7 @@ module md_holes(wedge) for (sy = [-1, 1]) translate([md_sx, sy * md_sy, 0]) {
     if (wedge) translate([0, 0, -1]) cylinder(d = nut_cd(md_nut + 0.2), h = 1 + md_nut_h, $fn = 6);
 }
 // モジュール (world)
-module md_world(side) if (sw_type != "pcb") difference() {
+module md_world(side) if (sw_type == "pcb") sw_frame(side) pb_cover0(); else difference() {
     union() {
         difference() {
             sw_frame(side) md_env();
@@ -705,6 +731,8 @@ else if (part == "assembly") {
     print_pose("L") coupon_world("L");
 } else if (part == "coupon_R") {
     print_pose("R") coupon_world("R");
+} else if (part == "pcb_cover") {
+    translate([0, 0, pc_t]) pb_cover0();   // 外側の面を下にして印刷 (ブリッジ無し)
 } else if (part == "coupon_mod") {
     print_pose("R") coupon_mod_world();
 } else if (part == "mod_R") {

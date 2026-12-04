@@ -20,7 +20,7 @@ SW_PARTS = {"mod_sw_R": "mod_R", "mod_sw_L": "mod_L"}
 POGO_WORLD = ["w_hinge_L", "w_hinge_R", "w_wedge_L", "w_wedge_R"]  # 組立表示のポゴピン版 (build/*_pogo.stl)
 POGO_PARTS = {"mod_pogo_R": "mod_R", "mod_pogo_L": "mod_L"}
 # 基板版 (sw_type="pcb"): ウェッジに基板のくぼみがある (モジュールは無い)
-PCB_PARTS = {"wedge_L_pcb": "wedge_L", "wedge_R_pcb": "wedge_R", "coupon_pcb": "coupon_mod"}
+PCB_PARTS = {"wedge_L_pcb": "wedge_L", "wedge_R_pcb": "wedge_R", "coupon_pcb": "coupon_mod", "pcb_cover": "pcb_cover"}
 FLEX_WORLD = ["w_flex_L", "w_flex_R"]  # 基板版のフレキ基板 (組立表示)
 WORLD_PARTS = ["w_hinge_L", "w_hinge_R", "w_case_L", "w_case_R", "w_wedge_L", "w_wedge_R", "w_rest_L", "w_rest_R"]
 
