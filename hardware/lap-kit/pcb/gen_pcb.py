@@ -125,9 +125,9 @@ class Board:
 def common(b, a, c):
     """外形・取付穴・FPC コネクタ (a, c = コネクタの 1・2 番 / 3・4 番のネット)"""
     b.rect((0, -BW / 2), (BL, BW / 2), "Edge.Cuts")
-    # 取付穴 M2 (Ø2.4。裏はナット、表は印刷の柱 Ø4.0 が当たるので銅を置かない)
+    # 取付穴 M2 (Ø2.2。ホルダ版は基板の位置がネジで決まるので 2.4 から詰めた。裏はナット、表は印刷の柱 Ø4.0 が当たるので銅を置かない)
     for i, sv in enumerate([-SV, SV]):
-        b.footprint("lapkit:MountingHole_M2", f"H{i + 1}", "M2", (SU, sv), [("", "npth", (0, 0), 2.4, None)],
+        b.footprint("lapkit:MountingHole_M2", f"H{i + 1}", "M2", (SU, sv), [("", "npth", (0, 0), 2.2, None)],
                     [("circle", (0, 0), 2.0, "F.CrtYd"), ("circle", (0, 0), 2.5, "B.CrtYd")], attr="exclude_from_pos_files exclude_from_bom")
     # FPC コネクタ JUSHUO AFA07 (1.0 ピッチ 4 極)。信号パッド 0.6 x 1.8、固定パッド 2.6 x 3.0 (データシートの推奨パターン)。
     # FPC は +u 側 (基板の後ろ) から差す

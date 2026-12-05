@@ -121,10 +121,12 @@ tr:first-child td { border-top: 0; }
         <button type="button" data-mode="mod_sw_L" aria-pressed="false">モジュール: スイッチ 左</button>
         <button type="button" data-mode="mod_pogo_R" aria-pressed="false">モジュール: ポゴピン 右（ピン）</button>
         <button type="button" data-mode="mod_pogo_L" aria-pressed="false">モジュール: ポゴピン 左（受け）</button>
-        <button type="button" data-mode="wedge_L_pcb" aria-pressed="false">基板版: 左ウェッジ</button>
-        <button type="button" data-mode="wedge_R_pcb" aria-pressed="false">基板版: 右ウェッジ</button>
-        <button type="button" data-mode="coupon_pcb" aria-pressed="false">基板版: テスト片</button>
+        <button type="button" data-mode="mod_pcb_R" aria-pressed="false">モジュール: 基板 右（ピン）</button>
+        <button type="button" data-mode="mod_pcb_L" aria-pressed="false">モジュール: 基板 左（受け）</button>
         <button type="button" data-mode="pcb_cover" aria-pressed="false">基板版: 底のふた</button>
+        <button type="button" data-mode="wedge_L_pcb" aria-pressed="false">基板 直付け版: 左ウェッジ</button>
+        <button type="button" data-mode="wedge_R_pcb" aria-pressed="false">基板 直付け版: 右ウェッジ</button>
+        <button type="button" data-mode="coupon_pcb" aria-pressed="false">基板 直付け版: テスト片</button>
       </div>
       <div id="asm-ctl" style="display:flex;flex-direction:column;gap:10px">
         <div class="seg" id="variant" aria-label="開閉検出の方式">
@@ -167,7 +169,7 @@ tr:first-child td { border-top: 0; }
       <ol class="steps">
         <li>ウェッジをケースの底に M2×6 で留める。</li>
         <li>ヒンジを付ける：左右のウェッジを並べ、底の掘り込みに HG-TS03 2 個の羽根をはめ（軸筒が外向き）、M4×8 皿ボルト 8 本を上から通し、底で薄型ナットを付ける。ナットを 7 mm のスパナで押さえ、上から六角レンチで締める。頭が上面と面一になったところで止め、締めすぎない（皿は穴を押し広げる）。緩み止め剤を推奨。</li>
-        <li>開閉検出スイッチを付ける：D2F-01L-D3 の COM（レバーの支点側の端）と NO（中央）に細い電線をはんだ付けし、レバーを内側（当たり面側）、レバーの先を右は奥、左は手前に向けて（左右で反対）モジュールの底のポケットに入れる。モジュールは、ウェッジの底の掘り込みに M2 ナットを入れ、左右をたたんで当たり面を空け、当たり面側から側面の突条をウェッジの溝に合わせて後ろへ差し込み（スライドレール）、背が段に当たったところで上から M2×6 皿小ねじ 2 本で留める。電線は溝を通して長穴から上へ出し、電池カバーの中へ。天井の 2 本のピンを取付穴に通して奥まで押し込み、左右を使用時の角度まで開いて、開ききる少し手前でカチッと入ることを確かめてから接着する（レバーや押しボタンのまわりには付けない）。入らない・押し切られる場合は sw_x0 か sw_pad_out を直して、モジュールだけ印刷し直す。</li>
+        <li>開閉検出スイッチを付ける：D2F-01L-D3 の COM（レバーの支点側の端）と NO（中央）に細い電線をはんだ付けし、レバーを内側（当たり面側）、レバーの先を右は奥、左は手前に向けて（左右で反対）モジュールの底のポケットに入れる。モジュールは、舌の上面の掘り込みに M2 ナットを入れ、左右をたたんで当たり面を空け、当たり面側から側面の突条をウェッジの溝に合わせて後ろへ差し込み（スライドレール。舌はケースの下へ入る）、背が段に当たったところで底から M2×5 皿小ねじ 2 本で留める。電線は溝を通して長穴から上へ出し、電池カバーの中へ。天井の 2 本のピンを取付穴に通して奥まで押し込み、左右を使用時の角度まで開いて、開ききる少し手前でカチッと入ることを確かめてから接着する（レバーや押しボタンのまわりには付けない）。入らない・押し切られる場合は sw_x0 か sw_pad_out を直して、モジュールだけ印刷し直す。</li>
         <li>クッションゴム CS-01 を底のくぼみ（Ø8.5 × 深さ 0.5、片側 3 か所：奥の外側の角・外側の縁のケース手前寄り・置き場の手前外側の角）に貼る。テンティングで外側が下がるので、軸筒は机から浮く。ヒンジを付けるときは、平らだと当たり面が重なるので真ん中を少し持ち上げて並べる。</li>
         <li>パームレストを置き場の外形に合わせ、両面テープで貼る。</li>
         <li>たたむ：パームレストは付けたまま、左右の外側を下へ折って底面どうしを合わせる（パームレストは外向きになり、どこにもぶつからない）。トルクヒンジなので、どの角度でもその場で止まる。</li>
@@ -185,9 +187,9 @@ tr:first-child td { border-top: 0; }
         <tr><td>M2×6 なべ小ねじ（元の M2×3.5 と交換）</td><td class="n">8</td></tr>
         <tr><td>オムロン D2F-01L-D3 マイクロスイッチ（ヒンジレバー形、開閉検出）</td><td class="n">2</td></tr>
         <tr><td>開閉検出のモジュール（左・右）PLA</td><td class="n">各1</td></tr>
-        <tr><td>M2×6 皿小ねじ（モジュール用。M2×8 も可）</td><td class="n">4</td></tr>
+        <tr><td>M2×5 皿小ねじ（モジュール用。底から）</td><td class="n">4</td></tr>
         <tr><td>M2×8 皿小ねじ（基板版の基板と底のふた用）</td><td class="n">4</td></tr>
-        <tr><td>M2 ナット（厚さ 1.6）</td><td class="n">4</td></tr>
+        <tr><td>M2 ナット（厚さ 1.6。基板版は 8）</td><td class="n">4</td></tr>
         <tr><td>接着剤（スイッチの固定用）</td><td class="n">少量</td></tr>
         <tr><td>細い電線（AWG30 前後、スイッチ〜電池）</td><td class="n">適量</td></tr>
         <tr><td>3M しっかりつくクッションゴム CS-01（丸形 Ø7.9 × 2.2）</td><td class="n">6</td></tr>
@@ -304,7 +306,7 @@ tr:first-child td { border-top: 0; }
     if (!n) document.getElementById('pcb-card').hidden = true;
   })();
   const printMeshes = {};
-  for (const k of ['wedge_L', 'wedge_R', 'coupon_L', 'coupon_R', 'coupon_mod', 'mod_sw_R', 'mod_sw_L', 'mod_pogo_R', 'mod_pogo_L', 'wedge_L_pcb', 'wedge_R_pcb', 'coupon_pcb', 'pcb_cover']) {
+  for (const k of ['wedge_L', 'wedge_R', 'coupon_L', 'coupon_R', 'coupon_mod', 'mod_sw_R', 'mod_sw_L', 'mod_pogo_R', 'mod_pogo_L', 'mod_pcb_R', 'mod_pcb_L', 'wedge_L_pcb', 'wedge_R_pcb', 'coupon_pcb', 'pcb_cover']) {
     const m = mesh(k, 'wedge');
     m.geometry.computeBoundingBox();
     const bb = m.geometry.boundingBox, c = new THREE.Vector3(); bb.getCenter(c);
@@ -363,14 +365,16 @@ tr:first-child td { border-top: 0; }
     wedge_R: '上面（ケースが載る面・置き場）をベッド側に、ハの字の向きのまま置く。ヒンジの掘り込み（幅約 18 × 長さ 33）・軸筒の逃げ・ネジ頭の座ぐりは上向きに開く。ブリッジは無い。サポート不要。',
     coupon_L: '左ウェッジのヒンジ取付部だけを切り出したもの（上面を下に、本番と同じ向き）。HG-TS03 の羽根のはまり具合とボルトの通りを確認する。',
     coupon_R: '右ウェッジのヒンジ取付部だけを切り出したもの（上面を下に、本番と同じ向き）。HG-TS03 の羽根のはまり具合とボルトの通りを確認する。',
-    coupon_mod: '右ウェッジの、開閉検出のモジュールが入る場所だけを切り出したもの（上面を下に）。モジュールのはまり具合（側面のスライドレールの溝）、M2 ネジとナットの掘り込み、配線の溝と穴を確認する。段（ナットの掘り込みがある部分）はブリッジで出る。',
-    mod_sw_R: '開閉検出のモジュール（スイッチ版、右）。D2F-01L-D3 を底から落とし込み、天井のピン 2 本と接着で留める。側面の突条をウェッジの溝に合わせて当たり面側から差し込み、舌をウェッジの段に重ねて、上から M2 皿小ねじ 2 本で留める。上面を下に印刷（ブリッジ無し）。位置を直すときはこれだけ刷り直す。',
+    coupon_mod: '右ウェッジの、開閉検出のモジュールが入る場所だけを切り出したもの（上面を下に）。モジュールのはまり具合（側面のスライドレールの溝）、底からの M2 ネジの皿、配線の溝と穴を確認する。段（舌の下になる部分）はブリッジで出る。',
+    mod_sw_R: '開閉検出のモジュール（スイッチ版、右）。D2F-01L-D3 を底から落とし込み、天井のピン 2 本と接着で留める。側面の突条をウェッジの溝に合わせて当たり面側から差し込み、舌をウェッジの段に重ねて、底から M2×5 皿小ねじ 2 本で留める（ナットは舌の上面の掘り込み。ケースの下になる）。上面を下に印刷（ブリッジ無し）。位置を直すときはこれだけ刷り直す。',
     mod_sw_L: '開閉検出のモジュール（スイッチ版、左）。左右の sw_x0 が同じなら、右のモジュールを 180° 回したものと同じ形。',
     mod_pogo_R: '開閉検出のモジュール（ポゴピン版、右 = ピン側）。4 連のポゴピン（Mill-Max 825-22-004-10-001101）を底から落とし込む。先端の出しろは約 1.7 mm。',
-    wedge_L_pcb: '基板版の左ウェッジ。ヒンジの間に、受け側の基板（16.0 × 15.6 × 1.6 mm）を底からはめるくぼみと、部品の入る空洞がある。基板は上からの M2×8 皿小ねじ 2 本で、底のふたと共締めする。',
-    wedge_R_pcb: '基板版の右ウェッジ。ポゴピン側の基板を底からはめる。くぼみの形は左と同じ（左右対称）。',
+    mod_pcb_R: '開閉検出のモジュール（基板版、右 = ピン側）。基板（16.0 × 15.6 × 1.6 mm）の上にかぶさる蓋の形のホルダ。スイッチ版・ポゴピン版と同じウェッジに、同じように差し込んで底から M2×5 で留める。そのあと基板を底からはめ、上からの M2×8 皿小ねじ 2 本で底のふたと共締めする。基板の位置はネジで決まる。',
+    mod_pcb_L: '開閉検出のモジュール（基板版、左 = 受け側）。右の鏡像。',
+    wedge_L_pcb: '基板をウェッジに直付けする版（pb_direct=true）の左ウェッジ。モジュールは使わず、ウェッジが基板版専用になる。ヒンジの間に、受け側の基板（16.0 × 15.6 × 1.6 mm）を底からはめるくぼみと、部品の入る空洞がある。基板は上からの M2×8 皿小ねじ 2 本で、底のふたと共締めする。',
+    wedge_R_pcb: '基板 直付け版の右ウェッジ。ポゴピン側の基板を底からはめる。くぼみの形は左と同じ（左右対称）。',
     pcb_cover: '基板版の底のふた（左右共通、2 個）。基板の裏とフレキの通り道の下を覆う。基板と同じ M2×8 皿小ねじ 2 本で共締めし、ナットは下の面の六角のくぼみに沈める。底から 3.0 mm 出る（ヒンジの軸筒は 6.8 mm）。',
-    coupon_pcb: '基板版の、基板が入る場所だけを切り出したテスト片（右ウェッジの形。左も同じ形の鏡像）。基板のはまり具合、ネジの柱、フレキの通り道と長穴を確認する。',
+    coupon_pcb: '基板 直付け版の、基板が入る場所だけを切り出したテスト片（右ウェッジの形。左も同じ形の鏡像）。基板のはまり具合、ネジの柱、フレキの通り道と長穴を確認する。',
     mod_pogo_L: '開閉検出のモジュール（ポゴピン版、左 = 受け側）。4 連の受け（Mill-Max 319-10-104-30-008000）を底から落とし込む。当たり面からの沈みは約 0.1 mm。',
   };
   function setMode(m) {
