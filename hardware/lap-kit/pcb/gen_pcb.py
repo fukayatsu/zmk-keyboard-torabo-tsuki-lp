@@ -170,20 +170,23 @@ def board_l():
     b.footprint("lapkit:FPC_AFA07-S04", "J2", "AFA07-S04ECA-00", (FPC_U0, 0), fpc,
                 [("rect", (0.7, -5.5), (6.0, 5.5), "F.Fab"), ("rect", (0.5, -5.5), (7.6, 5.5), "F.CrtYd")],
                 props=[("LCSC", "C262731")])
-    # 受け Mill-Max 399-10-104-10-008000: 絶縁体 10.16 x 2.79 (面が基板の端から OVH 出る)、足の列は面から 5.59 後ろ、
-    # 足 Ø0.46 -> 穴 Ø0.7・ランド Ø1.3
-    row = 5.59 - OVH
+    # 受け KERUI KZF04P03UFT1-R (LCSC C55342482。JLCPCB の在庫品。2026-12-05 に Mill-Max 399 から変更): ハウジング 11 x 3.5 x 2.5、
+    # 2.50 ピッチ、接点はすり鉢形 (Ø1.27・120°) で中心は基板面から 1.30。表面実装でパッド 1.6 x 2.3 はハウジングの後ろの端に
+    # そろう (右のポゴピンと同じ並び)。位置決めの足 Ø0.5 用の穴 Ø0.7 は後ろの端から 1.75、間隔 10.5
+    back = 3.5 - OVH
     nets = ["BAT_A", "LOOP", "LOOP", "BAT_B"]
-    pads = [(str(i + 1), "th", (row, -3.81 + 2.54 * i), (1.3, 0.7), nets[i]) for i in range(4)]
-    b.footprint("lapkit:Target_MillMax_399-10-104-10", "J1", "399-10-104-10-008000", (0, 0), pads,
-                [("rect", (-OVH, -5.08), (2.79 - OVH, 5.08), "F.Fab"), ("rect", (-OVH - 0.2, -5.3), (2.79 - OVH + 0.2, 5.3), "F.CrtYd")],
-                attr="through_hole", props=[("MPN", "399-10-104-10-008000"), ("LCSC", "C22410877")])
+    pads = [(str(i + 1), "smd", (back - 1.15, -3.75 + 2.5 * i), (2.3, 1.6), nets[i]) for i in range(4)]
+    pads += [("", "npth", (back - 1.75, sv * 5.25), 0.7, None) for sv in (-1, 1)]
+    b.footprint("lapkit:Target_KZF04P03UFT1", "J1", "KZF04P03UFT1-R", (0, 0), pads,
+                [("rect", (-OVH, -5.5), (back, 5.5), "F.Fab"), ("rect", (-OVH - 0.2, -5.7), (back + 0.2, 5.7), "F.CrtYd")],
+                props=[("LCSC", "C55342482")])
+    pu = back - 1.15
     # 1 番 -> FPC 1・2、4 番 -> FPC 3・4 (ネジの柱 Ø4.0 をよけて内側を通す)
     for s, net in ((-1, "BAT_A"), (1, "BAT_B")):
-        b.track([(row, s * 3.81), (row + 0.95, s * 2.9), (FPC_U0 - 0.5, s * 2.9), (FPC_U0 + 0.9, s * 1.5)], net)
+        b.track([(pu, s * 3.75), (4.2, s * 3.75), (5.05, s * 2.9), (FPC_U0 - 0.5, s * 2.9), (FPC_U0 + 0.9, s * 1.5)], net)
         b.track([(FPC_U0 + 0.9, s * 1.5), (FPC_U0 + 0.9, s * 0.5)], net, w=0.4)
     # 2 番と 3 番の短絡
-    b.track([(row, -1.27), (row, 1.27)], "LOOP")
+    b.track([(pu, -1.25), (pu, 1.25)], "LOOP")
     b.text("LAPKIT L", (8.0, 0), "B.SilkS", mirror=True)
     b.text("L", (8.0, 0), "F.SilkS", size=1.2)
     b.write()
@@ -197,13 +200,13 @@ KICAD_CLI = shutil.which("kicad-cli") or next((p for p in (
 BOM = {
     "lapkit_R": [("YZ165615055F-04025-02", "J1", "Pogo_YZ165615055F-04025", "C54799748"),
                  ("AFA07-S04FCA-00", "J2", "FPC_AFA07-S04", "C262710")],
-    "lapkit_L": [("399-10-104-10-008000", "J1", "Target_MillMax_399-10-104-10", "C22410877"),
+    "lapkit_L": [("KZF04P03UFT1-R", "J1", "Target_KZF04P03UFT1", "C55342482"),
                  ("AFA07-S04ECA-00", "J2", "FPC_AFA07-S04", "C262731")],
 }
 # 部品の中心 (u, v) と向き。JLCPCB の CPL 用 (発注画面の配置プレビューで向きを必ず確認する)
 POS = {
     "lapkit_R": [("J1", (3.5 - OVH) / 2 - OVH / 2, 0, 0), ("J2", FPC_U0 + 3.35, 0, 0)],
-    "lapkit_L": [("J1", (5.59 - OVH) / 2, 0, 0), ("J2", FPC_U0 + 3.35, 0, 0)],
+    "lapkit_L": [("J1", (3.5 - OVH) / 2 - OVH / 2, 0, 0), ("J2", FPC_U0 + 3.35, 0, 0)],
 }
 
 
