@@ -122,7 +122,7 @@ D2F-01L-D3 は要らない。在庫と価格は注文時に確認する。はま
 - 開いたとき、ポゴピンのハウジングの前と受けの面のすきまは約 0.47 mm、押し込みは約 1.5 mm (定格の作動位置)。押し返す力は 4 本で約 480 g。たたんだとき、ピンの先は当たり面から約 1.8 mm 出る。
 - フレキ基板 (電池の + 極に挟む両面の電極 → FPC コネクタ) は左右同じものを使う。左は裏返して使うので接点の向きが逆になり、そのため左の FPC コネクタだけ上接点にしてある。フレキの端は幅 5.0 mm・接点 4 本 (1.0 mm ピッチ)・補強板込みで厚さ 0.3 mm。
 - フレキ基板: `python3 pcb/gen_flex.py` で `pcb/lapkit_flex.kicad_pcb`、ガーバー、原寸の型紙 `pcb/out/lapkit_flex/lapkit_flex_template.pdf` を作る。寸法はケース・電池カバーの 3D データと電池ボックス (COMF BH-311-1P24、秋月 100308) の写真から読んだ値で、2026-12-03 に紙の型紙を現物に当てて確認した (フレキ自体は未製作)。
-  - 発注 (JLCPCB のフレキ): 2 層、厚さ 0.11〜0.12 mm、ENIG、カバーレイは両面。端の 6 mm (`Dwgs.User` 層の枠) の裏に PI の補強板 0.2 mm を付け、接点部の合計を 0.3 mm にする。左右で同じものを 1 枚ずつ使う。電極は表と裏の同じ位置にパッドがある (穴なし、別の極) ことを備考に書く。
+  - 発注 (JLCPCB のフレキ): 2 層、誘電体の厚さ 50 μm (電極は表と裏が別の極で、間の絶縁はこの層だけなので、25 μm より厚い方を選ぶ)、ENIG、カバーレイは両面。端の 6 mm (`Dwgs.User` 層の枠) の裏に PI の補強板を付け、接点部の合計を 0.3 mm にする (基板の厚さ 0.19 mm + 補強板 0.1 mm)。左右で同じものを 1 枚ずつ使う。電極は表と裏の同じ位置にパッドがある (穴なし、別の極) ことを備考に書く。
   - 通り道: 電極 (電池の + 極と電池ボックスの + 接点の間。表と裏が別の極) → 腕 (電池ボックスの低い側壁の上を外へ) → 縦の帯 (電池ボックスの側面と電池カバーの壁の間を下り、ケースの床の辺の外からウェッジの長穴へ) → 端 (底の溝を当たり面の方へ進んで FPC コネクタへ)。折るのは 2 か所 (腕の付け根と、長穴の下)。
   - 電池カバー (thin 版) は、壁の内側の面が電池ボックスの側面にほぼ接していて (すきま 0.05 mm)、フレキの帯が通らない。帯のところだけ壁の内側を 0.5 mm 掘った版が `stl/cover_thin_R_flex.stl`、`stl/cover_thin_L_flex.stl` (`cover_flex.scad`。元のカバーは [ngsyst/bmp_boost_extender_mini](https://github.com/ngsyst/bmp_boost_extender_mini) の MIT ライセンスのデータで、`ext/` に置いてある)。
   - 組む順: フレキを基板のコネクタに差してから、電極の側をウェッジの底から長穴に通し、基板をネジ止めする。
@@ -161,15 +161,17 @@ before assembly, and contact me if the placement looks wrong.
 **3. フレキ基板**
 
 1. 基板の種類を「Flex」にして、`lapkit_flex/lapkit_flex_gerber.zip` をアップロードする。
-2. 2 層、厚さ 0.11〜0.12 mm、ENIG、枚数 5 (1 台に 2 枚使う)。
-3. 補強板 (Stiffener) は PI 0.2 mm。
-4. 実装は無し。
-5. 備考欄 (Remark) に次の英文を入れる。注文番号の印字は、発注画面に「Remove Order Number」や位置の指定があればそちらでも指定する。
+2. 2 層、Substrate Type は「50μm dielectric thickness」、ENIG、枚数 5 (1 台に 2 枚使う)。50 μm にするのは、電極の丸いパッドの表と裏が別の極で、間を絶縁しているのがこの層だけだから (発注画面の説明でも、両面パッド付きの基板の破損を減らすとされている)。
+3. 補強板 (スティフナー) は「ポリイミド補強板」、厚さ 0.1 mm。50 μm を選ぶと「PCB厚さ」が 0.19 mm になるので (2026-12-05 に発注画面で確認)、コネクタに挿す端の合計が 0.29 mm になる (コネクタは 0.3 mm 用)。画面の初期値の 0.20 mm のままだと 0.39 mm になる。
+4. 「PCB上のマーク」は「マーク除去」。
+5. 実装は無し。
+6. 備考欄 (PCB備考) に次の英文を入れる。注文番号の印字は、発注画面に「Remove Order Number」や位置の指定があればそちらでも指定する。
 
 ```
-1. Stiffener: PI 0.2 mm on the BOTTOM side only, at the area marked by the
+1. Stiffener: PI on the BOTTOM side only, at the area marked by the
    rectangle on the User.Drawings layer (the last 6 mm of the connector tail,
-   full width). Total thickness at the gold finger area should be 0.3 mm.
+   full width). Please choose the stiffener thickness so that the total
+   thickness at the gold finger area is 0.30 mm (+/-0.03 mm).
    The gold fingers are on the TOP side.
 
 2. The round pad (diameter 6.4 mm) exists on both TOP and BOTTOM at the same
