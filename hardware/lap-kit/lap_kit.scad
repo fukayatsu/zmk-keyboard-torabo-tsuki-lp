@@ -157,6 +157,8 @@ md_sy   = 5.6;    // ネジの位置 (中心から ±y)。間に配線の溝が�
 md_bolt = 2.3 + fit_h;    // M2 の通し穴
 md_csk_d = 4.2 + fit_h;   // 皿の座ぐりの上面での直径 (M2 皿小ねじの頭 Ø3.8〜4)
 md_nut  = 4.0;    // M2 ナットの二面幅
+md_nut_p = md_nut + 0.2;  // ナットの掘り込みの二面幅。ナットの対角 (規格の最小 4.32) より小さくして回り止めにする。
+                          // 2026-12-21: JLC3DP 版は fit_h を足して 4.5 にしていたが、SLA の実物でナットが空回りしたのでやめた
 md_rl_z  = 3.5;   // スライドレール (2026-12-02): モジュールの左右の側面の山形 (45°) の突条の中心の高さ
 md_rl_p  = 1.0;   // 突条の出 (高さ方向の幅は 2 倍)。ウェッジ側は同じ形の溝で、当たり面に開く。モジュールは当たり面側から
                   // 後ろへ水平に差し込み、背が段に当たったところでネジ止めする。上下 (z) は前の端までレールで押さえる。
@@ -590,8 +592,8 @@ module pb_cover0() difference() {
         translate([0, 0, -pc_t - 1]) cylinder(d = md_bolt, h = pc_t + 2, $fn = 24);
         // ナットのくぼみ。側面との間に薄い壁が残らないよう、外側の側面まで抜く (ナットは横から入れてもよい)
         translate([0, 0, -pc_t - 0.01]) hull() {
-            cylinder(d = nut_cd(md_nut + 0.2 + fit_h), h = 1.6 + 0.01, $fn = 6);
-            translate([-(md_nut + 0.2 + fit_h) / 2, sy * 4, 0]) cube([md_nut + 0.2 + fit_h, 0.1, 1.6 + 0.01]);
+            cylinder(d = nut_cd(md_nut_p), h = 1.6 + 0.01, $fn = 6);
+            translate([-(md_nut_p) / 2, sy * 4, 0]) cube([md_nut_p, 0.1, 1.6 + 0.01]);
         }
     }
 }
@@ -626,7 +628,7 @@ module md_wire_cut(wedge) let(w = wedge ? pb_fw : sw_wire_w) {
 module md_holes(wedge) for (sy = [-1, 1]) translate([md_sx, sy * md_sy, 0]) {
     translate([0, 0, -1]) cylinder(d = md_bolt, h = wedge_t + 2, $fn = 24);
     if (wedge) translate([0, 0, -0.01]) cylinder(d1 = md_csk_d + 0.02, d2 = md_bolt, h = (md_csk_d - md_bolt) / 2 + 0.01, $fn = 32);
-    if (!wedge) translate([0, 0, wedge_t - md_nut_h]) cylinder(d = nut_cd(md_nut + 0.2 + fit_h), h = md_nut_h + 1, $fn = 6);
+    if (!wedge) translate([0, 0, wedge_t - md_nut_h]) cylinder(d = nut_cd(md_nut_p), h = md_nut_h + 1, $fn = 6);
 }
 // モジュール (world)。基板版は基板ホルダ
 module md_part(side) difference() {
