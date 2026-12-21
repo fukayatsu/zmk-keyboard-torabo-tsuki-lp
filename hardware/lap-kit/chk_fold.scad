@@ -8,7 +8,9 @@ side = "R"; th = use_th; mode = "mid"; hinge = false;  // hinge = true で丁番
 module half(sd) fold(sd, th) {
     place(sd) case_stl(sd);
     wedge_world(sd);
+    md_world(sd);                               // 開閉検出のモジュール
     if (hinge) hinge_leaf(sd, barrel = false);  // 軸筒は中心線をまたぐ共有部分なので除く
+    if (hinge) sw_dummy(sd);                    // 開閉検出スイッチ (またはポゴピン) の本体
 }
 intersection() {
     half(side);
