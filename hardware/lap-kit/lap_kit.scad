@@ -349,8 +349,17 @@ pc_t    = 3.0;    // ふたの厚さ (ナット 1.6 + その上 1.4。M2×8 の�
 pc_w    = 17.0;   // 幅 (y)。2 個のヒンジの掘り込みの間 (17.4) に収める
 pc_x0   = 0.5;    // 前の端 (当たり面より内側)
 function pc_x1() = sw_xe() + 1.8;   // 後ろの端 (長穴の先まで)
+// 下の面 (外側) の 4 辺の面取り (45°)。左右はナットのくぼみが側面まで抜けていて、ナットの端 (側面から 0.6) より
+// 深く取るので、ナットの外側の角が面取りの面から最大 0.9 出る (元の外形の中には収まる。2026-12-21 に了承)
+pc_cx   = 1.5;    // 前後の辺 (x の両端)
+pc_cy   = 1.5;    // 左右の辺 (y の両端)
 module pb_cover0() difference() {
-    translate([pc_x0, -pc_w / 2, -pc_t]) cube([pc_x1() - pc_x0, pc_w, pc_t]);
+    hull() {
+        translate([pc_x0, -pc_w / 2, -0.01]) cube([pc_x1() - pc_x0, pc_w, 0.01]);
+        translate([pc_x0, -pc_w / 2, -pc_t + pc_cx]) cube([pc_x1() - pc_x0, pc_w, 0.01]);
+        translate([pc_x0, -pc_w / 2 + pc_cy, -pc_t + pc_cy]) cube([pc_x1() - pc_x0, pc_w - 2 * pc_cy, 0.01]);
+        translate([pc_x0 + pc_cx, -pc_w / 2 + pc_cy, -pc_t]) cube([pc_x1() - pc_x0 - 2 * pc_cx, pc_w - 2 * pc_cy, 0.01]);
+    }
     for (sy = [-1, 1]) translate([pb_xb() + pb_su, sy * pb_sy, 0]) {
         translate([0, 0, -pc_t - 1]) cylinder(d = md_bolt, h = pc_t + 2, $fn = 24);
         // ナットのくぼみ。側面との間に薄い壁が残らないよう、外側の側面まで抜く (ナットは横から入れてもよい)
