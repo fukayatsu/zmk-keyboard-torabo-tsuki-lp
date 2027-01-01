@@ -113,6 +113,33 @@ function pb_xs(z) = -(z - hn_za) * tan(use_th);              // 当たり面の 
 function pb_xf() = pb_xs(pb_t + pb_ax) + pb_rec;             // ハウジングの前 / 受けの面
 function pb_xb() = pb_xf() + pb_ovh;                         // 基板の前の端
 
+// ---------- 開閉検出のスイッチ版 (2026-12-28。ポゴピン版と並べて試す) ----------
+// sw_type = "switch" で、ポゴピン・受けの代わりに、左右それぞれの基板に横押しの検出スイッチ HRO K5-1617SA-01 (LCSC C145829、
+// 表面実装、高さ 1.8、0.1 A 30 V、5 万回、20 gf、押すと ON) を 1 個ずつ置く。当たり面に金属の接点が出ない。
+// 基板の外形・ネジ・FPC コネクタ・底のふた・フレキ・くぼみはポゴピン版と同じ。基板は pcb/lapkit_sw_R・lapkit_sw_L
+// (違いは FPC コネクタの接点の向きだけ。スイッチの位置は pcb/gen_pcb.py の SW_BU・SW_V と合わせる)。
+// スイッチ (図面から): 本体 5.7 x 4.4。レバー (厚さ 0.6、基板の面から 1.05〜1.65) は本体の前から 2.2 出て、押されると
+//   片側へ回りながら沈む。残り 1.9 で ON、0 (本体の前と面一) まで沈む。
+// スイッチは当たり面から引っ込め、相手のウェッジの突起 (sw_boss) がレバーを押す。たたんだとき、レバーの先は当たり面より
+// 内側にあり (約 0.1)、外に出るのは樹脂の突起だけ。開いたとき、突起の先は本体の前から約 0.8 (ON まで 1.1、底まで 0.8 の余裕)。
+// 左右の基板は同じ向きで付くので、互いに 180° 回した関係になる (L 側は y も反転: ymir)。レバーの通り道と突起は y が重ならない。
+// 空洞の前は、突起とレバーの通るところ以外を壁でふさぐ (突起はこの壁から出る)。
+// 自分で印刷するとき、突起は横に 1.5 張り出すのでサポートが要る (JLC3DP の SLA では不要)
+sw_type  = "pogo";   // "pogo" | "switch"
+sw_bu    = 1.88;     // スイッチの本体の前 (基板の前の端から)
+sw_cy    = 0.8;      // スイッチの中心 (基板の中心から。R 向きの半身の y。基板の v とは符号が逆)
+sw_lz    = 1.35;     // レバーの中心の高さ (基板の部品面から)
+sw_boss  = 1.5;      // 突起が当たり面から出る量
+sw_by    = [-3.5, -0.4];   // 突起の y の範囲 (相手のレバーの通り道 0.7〜3.2 を反転した −3.2〜−0.7 を覆う)
+sw_bh    = 1.6;      // 突起の高さ (レバーの厚さ 0.6 の上下に 0.5 ずつ)
+sw_wu    = 1.45;     // 前の壁の後ろの端 (基板の前の端から。スイッチの本体の前の 0.43 手前)
+sw_wy    = [-0.1, 4.0];    // 壁の無い範囲 (自分のレバーの通り道)。相手の突起はこの中の sw_by を反転した 0.4〜3.5 に入る
+sw_lev_out = 0.7;    // 確認用の形で、レバーの先が本体の前から出る量 (押された位置。出た位置は 2.2)
+function sw_xbd() = pb_xb() + sw_bu;                         // スイッチの本体の前の x
+// 開いたとき、相手の突起の先からスイッチの本体の前までの距離 (0〜1.9 で ON。狙いは 0.8)
+function sw_gap_on() = (sw_xbd() - pb_xs(pb_t + sw_lz)) * cos(use_th) - sw_boss;
+module ymir(side) mirror([0, (sw_type == "switch" && side == "L") ? 1 : 0, 0]) children();
+
 // ウェッジの厚さ: 置き場部分と同じ (2026-11-11 に 8.65 から変更。ポケット・磁石が無くなったため)
 wedge_t  = pl_t;
 
@@ -296,12 +323,12 @@ module fx_dummy(side) {
         translate([8.5, -54.6 - fx_t / 2, 9.95]) rotate([90, 0, 0]) cylinder(d = 6.4, h = fx_t + 0.3, center = true, $fn = 32);
     }
 }
-module pb_dummy(side) sw_frame(side) pb_dummy0(side == "R");
+module pb_dummy(side) sw_frame(side) ymir(side) pb_dummy0(side == "R");
 // フレキの長穴 (上面へ抜ける)。ケースの向き (local) の細長い穴で、電池カバーの壁の真下に入る
 module fx_slot(side) local3(side) translate([fs_x0, fs_y0, -1]) cube([fs_x1 - fs_x0, fs_len, wedge_t + 2]);
 
 // 以下は sw_frame の中 (R 向き) の半身の座標。ウェッジから除く部分
-module pb_cut() let(hw = pb_w / 2 + pb_clr, xe = pb_xb() + pb_l + 0.2) {
+module pb_cut(side = "R") let(hw = pb_w / 2 + pb_clr, xe = pb_xb() + pb_l + 0.2) {
     difference() {
         union() {
             // 基板のくぼみ (底と面一)
@@ -311,6 +338,9 @@ module pb_cut() let(hw = pb_w / 2 + pb_clr, xe = pb_xb() + pb_l + 0.2) {
         }
         // ネジのまわりの柱 (基板の上の面まで)
         for (sy = [-1, 1]) translate([pb_xb() + pb_su, sy * pb_sy, pb_t + 0.05]) cylinder(d = pb_boss, h = 10, $fn = 32);
+        // スイッチ版: 空洞の前の壁 (基板の上 0.2 から天井まで。自分のレバーの通り道 sw_wy だけ開ける)
+        if (sw_type == "switch") ymir(side) for (r = [[-hw, sw_wy[0]], [sw_wy[1], hw]])
+            translate([-5, r[0], pb_t + 0.2]) cube([5 + pb_xb() + sw_wu, r[1] - r[0], 10]);
     }
     // フレキの通り道 (底に開く)。上面へ抜ける長穴は fx_slot (ケースの向き) で別に切る
     translate([xe - 0.01, -pb_fw / 2, -5]) cube([sw_xe() - xe + 0.01, pb_fw, 5 + pb_fz]);
@@ -321,13 +351,20 @@ module pb_screw_cut() for (sy = [-1, 1]) translate([pb_xb() + pb_su, sy * pb_sy,
     translate([0, 0, -1]) cylinder(d = md_bolt, h = wedge_t + 2, $fn = 24);
     translate([0, 0, wedge_t - (md_csk_d - md_bolt) / 2]) cylinder(d1 = md_bolt, d2 = md_csk_d + 0.02, h = (md_csk_d - md_bolt) / 2 + 0.01, $fn = 32);
 }
-// 基板と部品の形 (確認用)。pin = true で R (ポゴピン)、false で L (受け)
+// スイッチ版: 相手のレバーを押す突起。当たり面に垂直に sw_boss 出る (根元は前の壁の中)
+module sw_boss0() translate([0, 0, hn_za]) rotate([0, -use_th, 0])
+    translate([-sw_boss, sw_by[0], (pb_t + sw_lz - hn_za) / cos(use_th) - sw_bh / 2]) cube([sw_boss + 0.6, sw_by[1] - sw_by[0], sw_bh]);
+// 基板と部品の形 (確認用)。pin = true で R (ポゴピン)、false で L (受け)。スイッチ版は左右とも同じ基板 (L は ymir で反転)
 module pb_dummy0(pin) {
     difference() {
         translate([pb_xb(), -pb_w / 2, 0]) cube([pb_l, pb_w, pb_t]);
         for (sy = [-1, 1]) translate([pb_xb() + pb_su, sy * pb_sy, -1]) cylinder(d = 2.2, h = 5, $fn = 16);
     }
-    if (pin) {
+    if (sw_type == "switch") {
+        translate([sw_xbd(), sw_cy - 2.85, pb_t]) cube([4.4, 5.7, 1.8]);
+        // レバー (押されると +y へ回りながら沈む)
+        translate([sw_xbd() - sw_lev_out, sw_cy - 0.1 + (2.2 - sw_lev_out) * 0.85, pb_t + sw_lz - 0.3]) cube([sw_lev_out + 0.01, 0.7, 0.6]);
+    } else if (pin) {
         translate([pb_xf(), -5.5, pb_t]) cube([3.5, 11, 2.5]);
         for (i = [-1.5 : 1.5]) translate([pb_xf() + 0.01, i * 2.5, pb_t + pb_ax]) rotate([0, -90, 0]) cylinder(d = 1.0, h = pb_pin_out, $fn = 16);
     } else {
@@ -403,6 +440,7 @@ module wedge_world(side) {
     P = side == "L" ? P_L : P_R;
     H = side == "L" ? HOLES_L : HOLES_R;
     s = sgn(side);
+    if (sw_type == "switch") sw_frame(side) ymir(side) sw_boss0();
     difference() {
         linear_extrude(wedge_t) top2d(side);
         // ネジ: ケース底面に垂直
@@ -413,7 +451,7 @@ module wedge_world(side) {
         hn_cut(side);
         stop_cut(side);
         hn_corner_cut(side);
-        sw_frame(side) pb_cut();
+        sw_frame(side) pb_cut(side);
         fx_slot(side);
         local3(side) for (f = ft_pos()) translate([f[0], f[1], -1]) cylinder(d = ft_d, h = 1 + ft_dep);
     }
