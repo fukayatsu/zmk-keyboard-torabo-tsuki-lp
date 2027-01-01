@@ -109,6 +109,16 @@ tr:first-child td { border-top: 0; }
 
   <aside>
     <section class="card">
+      <h2>開閉検出の方式</h2>
+      <div class="seg" id="variant">
+        <button type="button" data-variant="pogo" aria-pressed="true">ポゴピン版</button>
+        <button type="button" data-variant="switch" aria-pressed="false">スイッチ版（未製作）</button>
+      </div>
+      <p class="note" data-sw="pogo">右の基板のポゴピンが左の基板の受けに触れて電源が入る。動作確認済み。</p>
+      <p class="note" data-sw="switch" hidden>左右の基板に横押しの検出スイッチを 1 個ずつ置き、相手のウェッジの突起がレバーを押して電源が入る。2026-12-28 に追加、未製作。たたむスライダーを動かして上から拡大すると、2 個のヒンジの間の当たり面に、突起とレバーの開口が見える。</p>
+    </section>
+
+    <section class="card">
       <h2>表示モード</h2>
       <div class="seg" id="mode">
         <button type="button" data-mode="asm" aria-pressed="true">組立</button>
@@ -144,7 +154,7 @@ tr:first-child td { border-top: 0; }
         <dt>ウェッジ</dt><dd>200.4 × 211.7 mm（置き場一体、ハの字の向きのまま印刷）。厚さ 5.4 で全体が同じ高さ</dd>
         <dt>ヒンジ</dt><dd>スガツネ HG-TS03（トルク 0.35 N·m、フリーストップ）2 個を同じ軸に前後に並べる（1 個よりねじれ・がたつきに強い）。羽根を左右のウェッジの底に面一で埋め、M4 の皿小ねじ（六角穴付き）を上から通して底の薄型ナットで留める。皿頭は上面と面一で、上には何も出ない（電池カバーの付け外しを妨げない）。ネジはケースの外（左右の間）に来るよう、ウェッジの内側に張り出しを付けてある。中心 y = −26 と −76（間隔 50 mm。張り出しの中で前後対称：ヒンジどうしの間は 18 mm、奥・手前の余白は約 12 mm）。張り出しは 2 個をまたぐ 1 枚。軸は中心線上、底面の 3.05 mm 下。軸筒は底から約 6.8 mm 出る。ヒンジ付近の左右の内側の面は、8° たたんだときに中心面で重なる当たり面で、使用時はここで止まる</dd>
         <dt>ヒンジのネジ</dt><dd>M4×8 六角穴付き皿ボルトを上から（座ぐり Ø9 × 90°、頭は上面と面一）+ 底に薄型ナット。全部たたんだとき向き合うナットどうしのすきまは約 0.9 mm</dd>
-        <dt>開閉検出</dt><dd>JLCPCB で作る基板（実装込み）とフレキ基板で、はんだ付け無しで組む。右の基板に横向き 4 極のポゴピン、左の基板に 4 極の受けがあり、どちらも 2 個のヒンジの間でウェッジの底のくぼみに直接はめる（2026-12-21 に、別部品のホルダをウェッジと一体にした。マイクロスイッチ版・ポゴピン版は廃止）。使用時の角度まで開くと 4 極が触れて左右の電源が入り、たたむと切れる。それぞれのキーボードの電池 + 線に直列に入れ、ヒンジをまたぐ配線は無い。基板は上からの M2×8 皿小ねじ 2 本で底のふたと共締めする。フレキ基板は底の溝から、電池カバーの壁の真下にある細長い穴（2.5 × 10.0 mm、電池ケースと平行）を通って上へ抜け、電池の + 極と電池ボックスの接点の間に電極を挟む。たたんだとき、右のピンの先が当たり面から約 1.8 mm 出る</dd>
+        <dt>開閉検出</dt><dd><span data-sw="pogo">JLCPCB で作る基板（実装込み）とフレキ基板で、はんだ付け無しで組む。右の基板に横向き 4 極のポゴピン、左の基板に 4 極の受けがあり、どちらも 2 個のヒンジの間でウェッジの底のくぼみに直接はめる（2026-12-21 に、別部品のホルダをウェッジと一体にした。マイクロスイッチ版・ポゴピン版は廃止）。使用時の角度まで開くと 4 極が触れて左右の電源が入り、たたむと切れる。それぞれのキーボードの電池 + 線に直列に入れ、ヒンジをまたぐ配線は無い。基板は上からの M2×8 皿小ねじ 2 本で底のふたと共締めする。フレキ基板は底の溝から、電池カバーの壁の真下にある細長い穴（2.5 × 10.0 mm、電池ケースと平行）を通って上へ抜け、電池の + 極と電池ボックスの接点の間に電極を挟む。たたんだとき、右のピンの先が当たり面から約 1.8 mm 出る</span><span data-sw="switch" hidden>JLCPCB で作る基板（実装込み）とフレキ基板で、はんだ付け無しで組む。左右の基板に横押しの検出スイッチ HRO K5-1617SA-01（LCSC C145829、高さ 1.8 mm、0.1 A 30 V、5 万回）を 1 個ずつ置き、どちらも 2 個のヒンジの間でウェッジの底のくぼみに直接はめる。スイッチは当たり面から引っ込めてあり、相手のウェッジの突起（当たり面から 1.5 mm）がレバーを押す。左右は 180° 回した関係なので、突起とレバーは互い違いに並ぶ。開いていくと片側 約 15° で突起がレバーに触れ、約 13° で電源が入り、8° で開ききる（レバーは残り 1.9 mm で入り、開ききったとき残り約 0.8 mm）。それぞれのキーボードの電池 + 線に直列に入れ、ヒンジをまたぐ配線は無い。基板の外形・ネジ穴・フレキ基板・底のふた・電池カバーはポゴピン版と同じ。たたんだとき当たり面から出るのは樹脂の突起だけで、レバーの先は当たり面の約 0.1 mm 内側。金属の接点は外に出ない。接触抵抗と、電源の入る位置のばらつきは図面に記載が無く、実物で測る</span></dd>
         <dt>たたみ</dt><dd>片側 8°（使用時、当たり面で止まる）〜 90°（底面どうしが向き合う）で干渉なし</dd>
         <dt>パームレスト置き場</dt><dd>80 × 60 mm、角 R3（パームレストと同じ外形、平ら）。ウェッジより +5° ハの字（手前が外へ開く）で、外側へ約 5 mm はみ出す。2026-11-11 に一体印刷のため 25 mm 奥へ</dd>
       </dl>
@@ -171,7 +181,7 @@ tr:first-child td { border-top: 0; }
         <tr><td>M4×8 六角穴付き皿ボルト（ヒンジ用）</td><td class="n">8</td></tr>
         <tr><td>M4 薄型ナット（3 種、厚さ 2.4）</td><td class="n">8</td></tr>
         <tr><td>M2×6 なべ小ねじ（元の M2×3.5 と交換）</td><td class="n">8</td></tr>
-        <tr><td>開閉検出の基板（右・左、実装済み）、フレキ基板</td><td class="n">各1、2</td></tr>
+        <tr><td>開閉検出の基板（右・左、実装済み。<span data-sw="pogo">ポゴピンと受け</span><span data-sw="switch" hidden>検出スイッチ</span>）、フレキ基板</td><td class="n">各1、2</td></tr>
         <tr><td>底のふた（左右共通）、フレキ用の電池カバー（左・右）</td><td class="n">2、各1</td></tr>
         <tr><td>M2×8 皿小ねじ + M2 ナット（基板と底のふた用）</td><td class="n">4</td></tr>
         <tr><td>3M しっかりつくクッションゴム CS-01（丸形 Ø7.9 × 2.2）</td><td class="n">6</td></tr>
@@ -253,9 +263,12 @@ tr:first-child td { border-top: 0; }
     hingeL: mesh('w_hinge_L', 'hinge', true), hingeR: mesh('w_hinge_R', 'hinge', true),
     restL: mesh('w_rest_L', 'rest'), restR: mesh('w_rest_R', 'rest'),
     flexL: mesh('w_flex_L', 'flex'), flexR: mesh('w_flex_R', 'flex'),
+    // スイッチ版 (ウェッジの突起・開口と、基板の上の部品が変わる)
+    wedgeLs: mesh('w_wedge_L_sw', 'wedge'), wedgeRs: mesh('w_wedge_R_sw', 'wedge'),
+    hingeLs: mesh('w_hinge_L_sw', 'hinge', true), hingeRs: mesh('w_hinge_R_sw', 'hinge', true),
   };
-  L.add(parts.caseL, parts.wedgeL); R.add(parts.caseR, parts.wedgeR);
-  FLi.add(parts.hingeL); FRi.add(parts.hingeR);
+  L.add(parts.caseL, parts.wedgeL, parts.wedgeLs); R.add(parts.caseR, parts.wedgeR, parts.wedgeRs);
+  FLi.add(parts.hingeL, parts.hingeLs); FRi.add(parts.hingeR, parts.hingeRs);
   L.add(parts.restL, parts.flexL); R.add(parts.restR, parts.flexR);
   mats.rest.transparent = true; mats.rest.opacity = 0.45; mats.rest.depthWrite = false;
 
@@ -270,11 +283,14 @@ tr:first-child td { border-top: 0; }
   // 基板版の基板の絵
   (function () {
     const PCB = __PCB__, box = document.getElementById('pcb-imgs');
-    const items = [['lapkit_R_top', '右（ポゴピン）部品面'], ['lapkit_L_top', '左（受け）部品面'], ['lapkit_R_bottom', '右 裏面'], ['lapkit_L_bottom', '左 裏面'], ['lapkit_flex_top', 'フレキ 表'], ['lapkit_flex_bottom', 'フレキ 裏']];
+    const items = [['lapkit_R_top', '右（ポゴピン）部品面', 'pogo'], ['lapkit_L_top', '左（受け）部品面', 'pogo'], ['lapkit_R_bottom', '右 裏面', 'pogo'], ['lapkit_L_bottom', '左 裏面', 'pogo'],
+      ['lapkit_sw_R_top', '右（検出スイッチ）部品面', 'switch'], ['lapkit_sw_L_top', '左（検出スイッチ）部品面', 'switch'], ['lapkit_sw_R_bottom', '右 裏面', 'switch'], ['lapkit_sw_L_bottom', '左 裏面', 'switch'],
+      ['lapkit_flex_top', 'フレキ 表'], ['lapkit_flex_bottom', 'フレキ 裏']];
     let n = 0;
-    for (const [k, label] of items) {
+    for (const [k, label, sw] of items) {
       if (!PCB[k]) continue;
       const fig = document.createElement('figure'); fig.style.margin = '0';
+      if (sw) { fig.dataset.sw = sw; fig.hidden = sw !== 'pogo'; }
       const img = document.createElement('img'); img.src = PCB[k]; img.alt = label; img.style.cssText = 'width:100%;height:auto;border-radius:6px;display:block';
       const cap = document.createElement('figcaption'); cap.textContent = label; cap.style.cssText = 'font-size:12px;opacity:.75;margin-top:4px';
       fig.append(img, cap); box.append(fig); n++;
@@ -282,7 +298,7 @@ tr:first-child td { border-top: 0; }
     if (!n) document.getElementById('pcb-card').hidden = true;
   })();
   const printMeshes = {};
-  for (const k of ['wedge_L', 'wedge_R', 'coupon_L', 'coupon_R', 'coupon_pcb', 'pcb_cover']) {
+  for (const k of ['wedge_L', 'wedge_R', 'coupon_L', 'coupon_R', 'coupon_pcb', 'pcb_cover', 'wedge_L_sw', 'wedge_R_sw', 'coupon_pcb_sw']) {
     const m = mesh(k, 'wedge');
     m.geometry.computeBoundingBox();
     const bb = m.geometry.boundingBox, c = new THREE.Vector3(); bb.getCenter(c);
@@ -319,7 +335,9 @@ tr:first-child td { border-top: 0; }
       iso: [-60, -160, 260], front: [110, -280, 60], top: [110, 110, 420], bottom: [110, 110, -420],
     },
   };
-  let mode = 'asm', curView = 'iso';
+  let mode = 'asm', curView = 'iso', variant = 'pogo';
+  // 印刷モードで出す形: スイッチ版に別の形があればそれ
+  const printKey = (m) => (variant === 'switch' && printMeshes[m + '_sw'] ? m + '_sw' : m);
   function setView(v) {
     curView = v;
     const set = views[mode === 'asm' ? 'asm' : 'print'];
@@ -343,18 +361,22 @@ tr:first-child td { border-top: 0; }
     coupon_R: '右ウェッジのヒンジ取付部だけを切り出したもの（上面を下に、本番と同じ向き）。HG-TS03 の羽根のはまり具合とボルトの通りを確認する。',
     pcb_cover: '底のふた（左右共通、2 個）。基板の裏とフレキの通り道の下を覆う。基板と同じ M2×8 皿小ねじ 2 本で共締めし、ナットは下の面の六角のくぼみに沈める。底から 3.0 mm 出る（ヒンジの軸筒は 6.8 mm）。',
     coupon_pcb: '基板が入る場所だけを切り出したテスト片（右ウェッジの形。左は鏡像）。基板のはまり具合、ネジの柱、フレキの通り道と長穴を確認する。',
+    wedge_L_sw: '上面（ケースが載る面・置き場）をベッド側に、ハの字の向きのまま置く。ヒンジの間に、検出スイッチの基板（16.0 × 15.6 × 1.6 mm）を底からはめるくぼみがあり、当たり面にレバーの出る開口と、相手のレバーを押す突起（1.5 mm）がある。JLC3DP の SLA ではサポート不要。自分で印刷する場合は、突起が横に張り出すのでサポートが要る。',
+    wedge_R_sw: '上面（ケースが載る面・置き場）をベッド側に、ハの字の向きのまま置く。基板のくぼみは左と左右対称で、突起とレバーの開口は左と互い違いの位置にある。JLC3DP の SLA ではサポート不要。自分で印刷する場合は、突起にサポートが要る。',
+    coupon_pcb_sw: 'スイッチ版の、基板が入る場所だけを切り出したテスト片（右ウェッジの形）。基板のはまり具合、ネジの柱、フレキの通り道と長穴に加えて、レバーの開口と突起を確認する。',
   };
   function setMode(m) {
     mode = m;
     document.querySelectorAll('#mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
     asm.visible = m === 'asm';
     printGroup.visible = m !== 'asm';
-    for (const k in printMeshes) printMeshes[k].visible = k === m;
+    const pk = printKey(m);
+    for (const k in printMeshes) printMeshes[k].visible = k === pk;
     asmCtl.style.display = m === 'asm' ? 'flex' : 'none';
     legend.hidden = m !== 'asm';
     if (m !== 'asm') {
-      const s = printMeshes[m].userData.size;
-      printInfo.textContent = `${s.x.toFixed(1)} × ${s.y.toFixed(1)} × ${s.z.toFixed(1)} mm / ベッド 220 × 220 mm。${printNotes[m]}`;
+      const s = printMeshes[pk].userData.size;
+      printInfo.textContent = `${s.x.toFixed(1)} × ${s.y.toFixed(1)} × ${s.z.toFixed(1)} mm / ベッド 220 × 220 mm。${printNotes[pk]}`;
       printInfo.hidden = false;
     } else printInfo.hidden = true;
     setView(curView);
@@ -378,11 +400,12 @@ tr:first-child td { border-top: 0; }
   // 表示の切り替え
   const vis = {
     'v-case': () => [parts.caseL, parts.caseR],
-    'v-wedge': () => [parts.wedgeL, parts.wedgeR],
-    'v-bridge': () => [parts.hingeL, parts.hingeR, parts.flexL, parts.flexR],
+    'v-wedge': () => (variant === 'switch' ? [parts.wedgeLs, parts.wedgeRs] : [parts.wedgeL, parts.wedgeR]),
+    'v-bridge': () => (variant === 'switch' ? [parts.hingeLs, parts.hingeRs] : [parts.hingeL, parts.hingeR]).concat([parts.flexL, parts.flexR]),
     'v-rest': () => [parts.restL, parts.restR],
   };
   function applyVis() {
+    [parts.wedgeL, parts.wedgeR, parts.wedgeLs, parts.wedgeRs, parts.hingeL, parts.hingeR, parts.hingeLs, parts.hingeRs].forEach((o) => (o.visible = false));
     for (const id in vis) {
       const on = document.getElementById(id).checked;
       vis[id]().forEach((o) => (o.visible = on));
@@ -390,6 +413,18 @@ tr:first-child td { border-top: 0; }
   }
   for (const id in vis) document.getElementById(id).addEventListener('change', applyVis);
   applyVis();
+
+  // 開閉検出の方式 (ポゴピン版 / スイッチ版) の切り替え
+  function setVariant(v) {
+    variant = v;
+    document.querySelectorAll('#variant button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.variant === v)));
+    document.querySelectorAll('[data-sw]').forEach((el) => (el.hidden = el.dataset.sw !== v));
+    applyVis();
+    setMode(mode);
+  }
+  document.getElementById('variant').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-variant]'); if (b && b.dataset.variant !== variant) setVariant(b.dataset.variant);
+  });
 
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;

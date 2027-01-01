@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""開閉検出の基板 (KiCad) を作る。lapkit_R.kicad_pcb (ポゴピン側) と lapkit_L.kicad_pcb (受け側)。
+"""開閉検出の基板 (KiCad) を作る。
+  ポゴピン版:   lapkit_R.kicad_pcb (ポゴピン側) と lapkit_L.kicad_pcb (受け側)
+  スイッチ版:   lapkit_sw_R.kicad_pcb と lapkit_sw_L.kicad_pcb (どちらも検出スイッチ 1 個。違いは FPC コネクタの接点の向きだけ)
 
     python3 gen_pcb.py
 
@@ -192,6 +194,48 @@ def board_l():
     b.write()
 
 
+# ---------- スイッチ版 (2026-12-28) ----------
+# 検出スイッチ HRO K5-1617SA-01 (LCSC C145829。横押し、表面実装、高さ 1.8、0.1 A 30 V、5 万回、20 gf、押すと ON)。
+# 寸法はメーカーの図面から: 本体 5.7 (幅) x 4.4 (奥行き)。位置決めの足 Ø1.0 が中心線上に 2 本 (間隔 2.5) あり、前の足は本体の前から 1.0。
+# レバーは本体の前から 2.2 出て、押されると片側 (基板では -v) へ回りながら沈む。残り 1.9 で ON、0 (本体の前と面一) まで沈む。
+# 端子 a・b は本体の後ろ (前の足から 3.4〜5.2、中心線から ±1.75)。左右の金具 (前の足から 1.25、中心線から ±3.45) もはんだ付けする。
+# 置き方: レバーを前 (-u) へ向け、中心を v = SW_V にずらす。左右のウェッジに同じ向きで付けると互いに 180° 回した関係になり、
+# レバーの通り道 (v = -3.2〜-0.7) と、相手のウェッジの突起が入ってくる場所 (v = +0.4〜+3.5) が重ならない。
+# 寸法は ../lap_kit.scad の sw_bu・sw_cy と合わせてある (scad の y は -v)
+SW_BU = 1.88                 # スイッチの本体の前 (基板の前の端から)
+SW_H = SW_BU + 1.0           # 前の足 (フットプリントの原点)
+SW_V = -0.8                  # スイッチの中心
+
+
+def board_sw(side):
+    name = f"lapkit_sw_{side}"
+    b = Board(name, ["BAT_A", "BAT_B"])
+    fpc = common(b, "BAT_A", "BAT_B")
+    part, lcsc = FPC_PART[side]
+    b.footprint("lapkit:FPC_AFA07-S04", "J2", part, (FPC_U0, 0), fpc,
+                [("rect", (0.7, -5.5), (6.0, 5.5), "F.Fab"), ("rect", (0.5, -5.5), (7.6, 5.5), "F.CrtYd")],
+                props=[("LCSC", lcsc)])
+    pads = [("1", "smd", (4.65, -1.75), (2.5, 2.0), "BAT_A"), ("2", "smd", (4.65, 1.75), (2.5, 2.0), "BAT_B")]
+    pads += [("MP", "smd", (1.25, sv * 3.45), (1.6, 1.4), None) for sv in (-1, 1)]
+    pads += [("", "npth", (du, 0), 1.2, None) for du in (0, 2.5)]
+    b.footprint("lapkit:SW_K5-1617SA-01", "SW1", "K5-1617SA-01", (SW_H, SW_V), pads,
+                [("rect", (-1.0, -2.85), (3.4, 2.85), "F.Fab"), ("rect", (-3.2, -0.55), (-1.0, 0.05), "F.Fab"),
+                 # 部品の領域は本体と左右の金具まで。後ろの端子のパッドは、ネジの柱 Ø4.0 (取付穴の領域) の 0.25 内側まで来る
+                 ("rect", (-3.4, -4.25), (3.2, 4.25), "F.CrtYd")],
+                props=[("LCSC", "C145829")])
+    pu = SW_H + 4.65
+    # 端子 a -> FPC 1・2、端子 b -> FPC 3・4 (ネジの柱 Ø4.0 の内側を通す)
+    b.track([(pu, SW_V - 1.75), (8.9, SW_V - 1.75), (9.95, -1.5), (FPC_U0 + 0.9, -1.5)], "BAT_A")
+    b.track([(pu, SW_V + 1.75), (9.0, SW_V + 1.75), (9.55, 1.5), (FPC_U0 + 0.9, 1.5)], "BAT_B")
+    for s, net in ((-1, "BAT_A"), (1, "BAT_B")):
+        b.track([(FPC_U0 + 0.9, s * 1.5), (FPC_U0 + 0.9, s * 0.5)], net, w=0.4)
+    b.text(f"LAPKIT SW {side}", (8.0, 0), "B.SilkS", mirror=True)
+    b.text(side, (2.6, 5.7), "F.SilkS", size=1.2)
+    b.write()
+
+
+FPC_PART = {"R": ("AFA07-S04FCA-00", "C262710"), "L": ("AFA07-S04ECA-00", "C262731")}
+
 KICAD_CLI = shutil.which("kicad-cli") or next((p for p in (
     "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
     "/Volumes/KiCad/KiCad/KiCad.app/Contents/MacOS/kicad-cli") if pathlib.Path(p).exists()), None)
@@ -202,6 +246,8 @@ BOM = {
                  ("AFA07-S04FCA-00", "J2", "FPC_AFA07-S04", "C262710")],
     "lapkit_L": [("KZF04P03UFT1-R", "J1", "Target_KZF04P03UFT1", "C55342482"),
                  ("AFA07-S04ECA-00", "J2", "FPC_AFA07-S04", "C262731")],
+    **{f"lapkit_sw_{sd}": [("K5-1617SA-01", "SW1", "SW_K5-1617SA-01", "C145829"),
+                           (FPC_PART[sd][0], "J2", "FPC_AFA07-S04", FPC_PART[sd][1])] for sd in "RL"},
 }
 # 部品の位置 (u, v) と向き。JLCPCB の CPL 用。位置と向きの基準は JLCPCB (EasyEDA) 側のフットプリントで、2026-12-05 に
 # 4 部品のフットプリントを EasyEDA から取って合わせた (それまでは本体の中心・0° で出していて、発注画面のプレビューで 90° ずれた):
@@ -215,6 +261,10 @@ PJ2 = FPC_U0 + (0.9 + 3.07) / 2   # FPC の信号パッド (0.9) と固定パッ
 POS = {
     "lapkit_R": [("J1", PJ1, 0, 90), ("J2", PJ2, 0, 270)],
     "lapkit_L": [("J1", PJ1, 0, 90), ("J2", PJ2, 0, 90)],
+    # 検出スイッチ C145829: EasyEDA のフットプリント (2026-12-28 に取って確認) は、原点が 2 本の足の中間、0° でレバーが右 (+X)
+    # -> 前 (-u) へ向けるので 180°
+    "lapkit_sw_R": [("SW1", SW_H + 1.25, SW_V, 180), ("J2", PJ2, 0, 270)],
+    "lapkit_sw_L": [("SW1", SW_H + 1.25, SW_V, 180), ("J2", PJ2, 0, 90)],
 }
 
 
@@ -252,5 +302,7 @@ def export(name):
 if __name__ == "__main__":
     board_r()
     board_l()
-    for n in ("lapkit_R", "lapkit_L"):
+    board_sw("R")
+    board_sw("L")
+    for n in ("lapkit_R", "lapkit_L", "lapkit_sw_R", "lapkit_sw_L"):
         export(n)
